@@ -1,0 +1,20 @@
+﻿@media (min-width: 1100px) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    margin: 0;
+  }
+}
+
+@media (max-width: 1099px) {
+  html,
+  body,
+  #root,
+  .command-shell {
+    height: auto;
+    overflow-y: auto;
+  }
+}

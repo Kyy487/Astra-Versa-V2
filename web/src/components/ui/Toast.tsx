@@ -1,51 +1,46 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { Icon } from "./Icon";
+import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
 
-type ToastTone = "info" | "success" | "error";
+type ToastVariant = "ok" | "error" | "info";
 
-type ToastItem = {
+interface ToastItem {
   id: number;
   message: string;
-  tone: ToastTone;
-};
+  variant: ToastVariant;
+}
 
-type ToastContextValue = {
-  pushToast: (message: string, tone?: ToastTone) => void;
-};
+interface ToastContextValue {
+  push: (message: string, variant?: ToastVariant) => void;
+}
 
-const ToastContext = createContext<ToastContextValue | null>(null);
+const ToastContext = createContext<ToastContextValue>({ push: () => undefined });
+
+export function useToast(): ToastContextValue {
+  return useContext(ToastContext);
+}
+
+let toastCounter = 0;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-  const counter = useRef(0);
 
-  const pushToast = useCallback((message: string, tone: ToastTone = "info") => {
-    const id = ++counter.current;
-    setToasts((current) => [...current, { id, message, tone }]);
+  const push = useCallback((message: string, variant: ToastVariant = "info") => {
+    const id = ++toastCounter;
+    setToasts((current) => [...current, { id, message, variant }]);
     window.setTimeout(() => {
       setToasts((current) => current.filter((item) => item.id !== id));
-    }, 3600);
+    }, 5000);
   }, []);
 
-  const value = useMemo(() => ({ pushToast }), [pushToast]);
-
   return (
-    <ToastContext.Provider value={value}>
+    <ToastContext.Provider value={{ push }}>
       {children}
-      <div className="dcc-toast-stack" aria-live="polite">
+      <div className="toast-stack" role="status" aria-live="polite">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`dcc-toast ${toast.tone}`}>
-            <Icon name={toast.tone === "error" ? "alert" : toast.tone === "success" ? "check" : "message"} size={15} />
-            <span>{toast.message}</span>
+          <div key={toast.id} className={`toast toast-${toast.variant}`}>
+            {toast.message}
           </div>
         ))}
       </div>
     </ToastContext.Provider>
   );
-}
-
-export function useToast() {
-  const value = useContext(ToastContext);
-  if (!value) throw new Error("useToast harus dipakai di dalam ToastProvider");
-  return value;
 }

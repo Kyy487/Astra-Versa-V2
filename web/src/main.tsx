@@ -1,10 +1,17 @@
-﻿import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App'
-import './styles/index.css'
+﻿import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import { ToastProvider } from "./components/ui/Toast";
+import "leaflet/dist/leaflet.css";
+import "./styles/globals.css";
+import "./styles/layout.css";
+import "./index.css";
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
-)
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <ToastProvider>
+      <App />
+    </ToastProvider>
+  </StrictMode>,
+);

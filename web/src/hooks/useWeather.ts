@@ -1,68 +1,104 @@
-import { useCallback, useEffect, useState } from "react";
-import { clearWeatherCache, fetchWeather, type WeatherForecast } from "../lib/bmkg";
-import { errorMessage } from "../lib/format";
-import { isValidCoord } from "../lib/geo";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchForecast, resolveBmkgLocation, type BmkgLocation, type BmkgSlot } from "../api/bmkg";
+import { DEFAULT_BMKG_LOCATION } from "../utils/constants";
 
-export type WeatherState = "idle" | "loading" | "ready" | "error";
+const REFRESH_MS = 30 * 60 * 1000;
+const GEO_CELL_DECIMALS = 2;
 
-type WeatherResult = {
-  forecast: WeatherForecast | null;
-  state: WeatherState;
+export interface WeatherState {
+  status: "idle" | "loading" | "ready" | "error";
+  location: BmkgLocation | null;
+  slots: BmkgSlot[];
   error: string | null;
-  reload: () => Promise<void>;
+  updatedAt: number | null;
+  source: "gps" | "default" | null;
+  reload: () => void;
+}
+
+type WeatherData = Omit<WeatherState, "reload">;
+
+const IDLE: WeatherData = {
+  status: "idle",
+  location: null,
+  slots: [],
+  error: null,
+  updatedAt: null,
+  source: null,
 };
 
-export function useWeather(
-  lat: number | null | undefined,
-  lon: number | null | undefined,
-  enabled = true,
-): WeatherResult {
-  const [forecast, setForecast] = useState<WeatherForecast | null>(null);
-  const [state, setState] = useState<WeatherState>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [reloadKey, setReloadKey] = useState(0);
+/**
+ * Ambil prakiraan BMKG untuk posisi drone. Reverse-geocode koordinat -> kode adm4
+ * dilakukan otomatis oleh layanan BMKG, lalu prakiraan 3 hari diambil dari API publik.
+ * Data di-cache di lapisan api dan disegarkan tiap 30 menit.
+ */
+export function useWeather(lat: number | null, lon: number | null): WeatherState {
+  const [data, setData] = useState<WeatherData>(IDLE);
+  const [nonce, setNonce] = useState(0);
+  const forceRef = useRef(false);
+  const coordRef = useRef<{ lat: number | null; lon: number | null }>({ lat, lon });
+  coordRef.current = { lat, lon };
 
-  const reload = useCallback(async () => {
-    clearWeatherCache();
-    setReloadKey((value) => value + 1);
+  const reload = useCallback(() => {
+    forceRef.current = true;
+    setNonce((value) => value + 1);
   }, []);
 
+  const valid = lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon);
+  const key = valid ? `${lat.toFixed(GEO_CELL_DECIMALS)},${lon.toFixed(GEO_CELL_DECIMALS)}` : null;
+
   useEffect(() => {
-    if (!enabled) {
-      setState("idle");
-      return;
-    }
-    if (typeof lat !== "number" || typeof lon !== "number" || !isValidCoord(lat, lon)) {
-      setForecast(null);
-      setError(null);
-      setState("idle");
+    if (key === null) {
+      setData(IDLE);
       return;
     }
 
+    const controller = new AbortController();
     let cancelled = false;
-    setState("loading");
-    setError(null);
+    let timer: number | null = null;
 
-    const load = async () => {
+    const load = async (force: boolean) => {
+      const coords = coordRef.current;
+      if (coords.lat === null || coords.lon === null) return;
+      setData((prev) =>
+        prev.slots.length > 0
+          ? { ...prev, error: null }
+          : { ...prev, status: "loading", error: null },
+      );
       try {
-        const next = await fetchWeather(lat, lon);
-        if (!cancelled) {
-          setForecast(next);
-          setState("ready");
-        }
+        const resolved = await resolveBmkgLocation(coords.lat, coords.lon, DEFAULT_BMKG_LOCATION, { signal: controller.signal, force });
+        const forecast = await fetchForecast(resolved.location.adm4, { signal: controller.signal, force });
+        if (cancelled) return;
+        setData({
+          status: "ready",
+          location: { ...forecast.lokasi, distance: resolved.location.distance },
+          slots: forecast.slots,
+          error: null,
+          updatedAt: Date.now(),
+          source: resolved.source,
+        });
       } catch (err) {
-        if (!cancelled) {
-          setError(errorMessage(err));
-          setState("error");
-        }
+        if (cancelled || controller.signal.aborted) return;
+        setData((prev) => ({
+          ...prev,
+          status: "error",
+          error: err instanceof Error ? err.message : String(err),
+        }));
       }
     };
 
-    void load();
+    const force = forceRef.current;
+    forceRef.current = false;
+    void load(force);
+    timer = window.setInterval(() => void load(false), REFRESH_MS);
+
     return () => {
       cancelled = true;
+      controller.abort();
+      if (timer !== null) {
+        window.clearInterval(timer);
+      }
     };
-  }, [enabled, lat, lon, reloadKey]);
+  }, [key, nonce]);
 
-  return { forecast, state, error, reload };
+  return { ...data, reload };
 }

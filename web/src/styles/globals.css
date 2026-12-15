@@ -137,17 +137,48 @@ p {
   overflow: hidden;
 }
 
+@media (min-width: 1100px) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    margin: 0;
+  }
+}
+
+@media (max-width: 1099px) {
+  html,
+  body,
+  #root,
+  .app-shell {
+    height: auto;
+    min-height: 100%;
+    overflow-y: auto;
+  }
+}
+
 .app-sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
-  background: var(--bg-elev);
-  border-right: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(236, 253, 245, 0.76) 42%, rgba(110, 231, 183, 0.3) 100%);
+  border-right: 1px solid rgba(52, 211, 153, 0.24);
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.55);
   display: flex;
   flex-direction: column;
   position: sticky;
   top: var(--topbar-h);
   height: calc(100vh - var(--topbar-h));
   z-index: 40;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .app-sidebar {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.66) 0%, rgba(236, 253, 245, 0.54) 42%, rgba(52, 211, 153, 0.28) 100%);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(125%);
+  }
 }
 
 .app-main {
@@ -1466,6 +1497,7 @@ p {
 }
 
 .drone-marker {
+  position: relative;
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -1474,16 +1506,30 @@ p {
   box-shadow: 0 0 0 4px var(--primary-soft), 0 0 14px var(--primary);
 }
 
+.drone-marker-heading {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 10px solid var(--primary);
+  transform-origin: 50% 14px;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.25));
+}
+
 .drop-marker {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--warn);
-  border: 2px solid var(--bg);
+  background: #c96a4b;
+  border: 2px solid #fffaf6;
+  box-shadow: 0 0 0 2px rgba(201, 106, 75, 0.18);
 }
 
 .drop-marker.first {
-  background: var(--ok);
+  background: #b85a3d;
 }
 
 .video-frame {
@@ -2170,8 +2216,9 @@ p {
 .chart {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   min-width: 0;
+  min-height: 0;
 }
 
 .chart-plot {
@@ -2217,7 +2264,9 @@ p {
   gap: 8px;
   font-family: var(--mono);
   font-size: 9px;
+  line-height: 1.2;
   color: var(--text-dim);
+  margin-top: 2px;
 }
 
 .chart-x span:nth-child(2) {
@@ -2227,10 +2276,12 @@ p {
 .chart-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 10px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 9px;
+  line-height: 1.2;
   color: var(--text-muted);
+  margin-top: 2px;
 }
 
 .chart-legend-item {

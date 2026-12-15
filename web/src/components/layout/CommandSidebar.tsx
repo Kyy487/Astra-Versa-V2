@@ -1,0 +1,64 @@
+import { useEffect } from "react";
+import { NavLink } from "react-router-dom";
+import { operationsNav, systemNav, type NavItem } from "./navConfig";
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={open ? "m14 6-6 6 6 6" : "m10 6 6 6-6 6"} />
+    </svg>
+  );
+}
+
+function Group({ label, items, onClose }: { label: string; items: NavItem[]; onClose: () => void }) {
+  return (
+    <div className="command-sidebar-group">
+      <span className="command-sidebar-section">{label}</span>
+      {items.map((item) => (
+        <NavLink
+          key={item.to}
+          to={item.to}
+          end={item.to === "/dashboard"}
+          title={item.label}
+          aria-label={item.label}
+          className={({ isActive }) => `command-nav-link${isActive ? " active" : ""}`}
+          onClick={onClose}
+        >
+          <span className="command-nav-icon">{item.icon}</span>
+          <span className="command-sidebar-label">{item.label}</span>
+        </NavLink>
+      ))}
+    </div>
+  );
+}
+
+export function CommandSidebar({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onClose, open]);
+
+  return (
+    <aside className={`command-sidebar${open ? " open" : ""}`} aria-label="Navigasi dashboard">
+      <button
+        type="button"
+        className="command-sidebar-toggle"
+        onClick={onToggle}
+        aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
+        aria-expanded={open}
+        aria-controls="command-sidebar-nav"
+      >
+        <Chevron open={open} />
+      </button>
+      <nav id="command-sidebar-nav" className="command-sidebar-nav" aria-label="Navigasi utama">
+        <Group label="Operasi" items={operationsNav} onClose={onClose} />
+        <Group label="Sistem" items={systemNav} onClose={onClose} />
+      </nav>
+      {open ? <button type="button" className="command-sidebar-scrim" aria-label="Tutup navigasi" onClick={onClose} /> : null}
+    </aside>
+  );
+}
