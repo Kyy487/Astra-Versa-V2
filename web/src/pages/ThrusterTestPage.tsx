@@ -40,10 +40,10 @@ function RadialGauge({ id, percent, pwm }: { id: number; percent: number; pwm: n
   return (
     <div className="thr-gauge-card">
       <svg viewBox="0 0 72 72" className="thr-gauge-svg" aria-label={`Gauge motor ${id}`}>
-        <circle cx="36" cy="36" r={r} fill="none" stroke="#e6ece7" strokeWidth="7" strokeDasharray={`${arc} ${c}`} strokeLinecap="round" transform="rotate(135 36 36)" />
-        <circle cx="36" cy="36" r={r} fill="none" stroke="#6f8f72" strokeWidth="7" strokeDasharray={`${dash} ${c - dash}`} strokeLinecap="round" transform="rotate(135 36 36)" />
-        <text x="36" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2f3f35">{fmt(pct, 0)}%</text>
-        <text x="36" y="46" textAnchor="middle" fontSize="6.5" fill="#64748b">M{id}</text>
+        <circle className="thr-gauge-track" cx="36" cy="36" r={r} fill="none" stroke="#e6ece7" strokeWidth="7" strokeDasharray={`${arc} ${c}`} strokeLinecap="round" transform="rotate(135 36 36)" />
+        <circle className="thr-gauge-active" cx="36" cy="36" r={r} fill="none" stroke="#6f8f72" strokeWidth="7" strokeDasharray={`${dash} ${c - dash}`} strokeLinecap="round" transform="rotate(135 36 36)" />
+        <text className="thr-gauge-pct" x="36" y="35" textAnchor="middle" fontSize="11" fontWeight="700" fill="#2f3f35">{fmt(pct, 0)}%</text>
+        <text className="thr-gauge-id" x="36" y="46" textAnchor="middle" fontSize="6.5" fill="#64748b">M{id}</text>
       </svg>
       <div className="thr-gauge-meta"><span className="thr-dot" aria-hidden="true" /> PWM {pwm == null ? "--" : Math.round(pwm)}</div>
     </div>

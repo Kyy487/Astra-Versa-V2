@@ -10,6 +10,14 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
+const iconHelp = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9a2.8 2.8 0 0 1 5.1 1.5c0 1.8-1.8 2.3-2.6 3.3-.4.5-.5.9-.5 1.7" />
+    <circle cx="12" cy="17" r="0.8" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 function Group({ label, items, onClose }: { label: string; items: NavItem[]; onClose: () => void }) {
   return (
     <div className="command-sidebar-group">
@@ -44,21 +52,28 @@ export function CommandSidebar({ open, onToggle, onClose }: { open: boolean; onT
 
   return (
     <aside className={`command-sidebar${open ? " open" : ""}`} aria-label="Navigasi dashboard">
-      <button
-        type="button"
-        className="command-sidebar-toggle"
-        onClick={onToggle}
-        aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
-        aria-expanded={open}
-        aria-controls="command-sidebar-nav"
-      >
-        <Chevron open={open} />
-      </button>
+      <div className="command-sidebar-head">
+        <button
+          type="button"
+          className="command-sidebar-toggle"
+          onClick={onToggle}
+          aria-label={open ? "Tutup navigasi" : "Buka navigasi"}
+          aria-expanded={open}
+          aria-controls="command-sidebar-nav"
+        >
+          <Chevron open={open} />
+        </button>
+      </div>
       <nav id="command-sidebar-nav" className="command-sidebar-nav" aria-label="Navigasi utama">
-        <Group label="Operasi" items={operationsNav} onClose={onClose} />
-        <Group label="Sistem" items={systemNav} onClose={onClose} />
+        <Group label="OPERASI" items={operationsNav} onClose={onClose} />
+        <span className="command-sidebar-divider" aria-hidden />
+        <Group label="SISTEM" items={systemNav} onClose={onClose} />
+        <span className="command-sidebar-divider command-sidebar-divider-bottom" aria-hidden />
+        <button type="button" className="command-nav-link command-nav-help" title="Bantuan" aria-label="Bantuan">
+          <span className="command-nav-icon">{iconHelp}</span>
+          <span className="command-sidebar-label">Bantuan</span>
+        </button>
       </nav>
-      {open ? <button type="button" className="command-sidebar-scrim" aria-label="Tutup navigasi" onClick={onClose} /> : null}
     </aside>
   );
 }

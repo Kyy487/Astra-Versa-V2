@@ -1,42 +1,53 @@
 /* Drone Command Center — token tema "tactical HUD". Nama variabel lama dipertahankan. */
-:root {
+/* Dual theme tokens (Light Glassy Sage / Dark Abyssal Teal + Mint Glow) */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #05090e;
-  --bg-elev: #0a111a;
-  --surface: #0a111a;
-  --surface-2: #0f1926;
-  --inset: #070d14;
-  --border: #15222f;
-  --border-strong: #233648;
-  --text: #e8f2fb;
-  --text-muted: #8fa6bb;
-  --text-dim: #5a7086;
+  --bg: #071519;
+  --bg-elev: rgba(8, 23, 28, 0.86);
+  --surface: rgba(8, 23, 28, 0.86);
+  --surface-2: rgba(11, 32, 38, 0.88);
+  --inset: rgba(11, 32, 38, 0.88);
+  --border: rgba(45, 212, 191, 0.30);
+  --border-strong: rgba(45, 212, 191, 0.50);
+  --text: #F0FDFA;
+  --text-muted: #99F6E4;
+  --text-dim: #CBD5E1;
 
-  --primary: #2de2e6;
-  --primary-strong: #22c5c9;
-  --primary-hover: #5cf0f3;
-  --primary-soft: rgba(45, 226, 230, 0.12);
-  --primary-ink: #04121a;
-  --ok: #3ddc97;
-  --ok-soft: rgba(61, 220, 151, 0.12);
-  --warn: #ffb020;
-  --warn-soft: rgba(255, 176, 32, 0.1);
-  --error: #ff4560;
-  --error-soft: rgba(255, 69, 96, 0.12);
-  --danger: #e5304b;
-  --danger-strong: #c42640;
-  --danger-soft: rgba(255, 69, 96, 0.14);
-  --info: #5aa9ff;
-  --info-soft: rgba(90, 169, 255, 0.12);
+  --primary: #2DD4BF;
+  --primary-strong: #14B8A6;
+  --primary-hover: #5EEAD4;
+  --primary-soft: rgba(45, 212, 191, 0.14);
+  --primary-ink: #042F2E;
+  --ok: #34D399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --error: #F87171;
+  --error-soft: rgba(248, 113, 113, 0.14);
+  --danger: #F87171;
+  --danger-strong: #DC2626;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --info: #5EEAD4;
+  --info-soft: rgba(94, 234, 212, 0.12);
 
-  --overlay: rgba(5, 9, 14, 0.78);
-  --map-filter: invert(1) hue-rotate(180deg) brightness(0.62) contrast(0.95) saturate(0.55);
+  --app-canvas: linear-gradient(135deg, #040C0E 0%, #071519 52%, #0A1D22 100%);
+  --glass-bg: rgba(8, 23, 28, 0.86);
+  --glass-bg-strong: rgba(6, 18, 22, 0.92);
+  --glass-sub: rgba(11, 32, 38, 0.88);
+  --glass-border: rgba(45, 212, 191, 0.50);
+  --glass-border-soft: rgba(45, 212, 191, 0.28);
+  --glass-glow: 0 0 12px rgba(45, 212, 191, 0.16), inset 0 0 8px rgba(45, 212, 191, 0.06);
+  --glass-blur: 12px;
+
+  --overlay: rgba(2, 10, 12, 0.72);
+  --map-filter: brightness(0.62) saturate(0.55) hue-rotate(145deg) contrast(0.95);
 
   --radius: 10px;
   --radius-sm: 6px;
   --radius-lg: 14px;
-  --shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -56,35 +67,44 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #eef2f8;
-  --bg-elev: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f1f5fb;
-  --inset: #e7edf6;
-  --border: #d6dfec;
-  --border-strong: #b9c7dc;
-  --text: #0f172a;
-  --text-muted: #52617a;
-  --text-dim: #6b7b93;
+  --bg: #F2F7F3;
+  --bg-elev: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.72);
+  --surface-2: rgba(244, 249, 245, 0.78);
+  --inset: rgba(244, 249, 245, 0.78);
+  --border: rgba(77, 124, 91, 0.25);
+  --border-strong: rgba(77, 124, 91, 0.38);
+  --text: #1F3A2A;
+  --text-muted: #4D6A5A;
+  --text-dim: #6B7F74;
 
-  --primary: #0a8f95;
-  --primary-strong: #087379;
-  --primary-hover: #0aa6ad;
-  --primary-soft: rgba(10, 143, 149, 0.12);
-  --primary-ink: #ffffff;
-  --ok: #0f9d63;
-  --ok-soft: rgba(15, 157, 99, 0.12);
-  --warn: #b97700;
-  --warn-soft: rgba(185, 119, 0, 0.1);
-  --error: #d92b49;
-  --error-soft: rgba(217, 43, 73, 0.12);
-  --danger: #d92b49;
-  --danger-strong: #b91f38;
-  --danger-soft: rgba(217, 43, 73, 0.14);
-  --info: #2563eb;
-  --info-soft: rgba(37, 99, 235, 0.12);
+  --primary: #4D7C5B;
+  --primary-strong: #3E6A4C;
+  --primary-hover: #5E8F6D;
+  --primary-soft: rgba(77, 124, 91, 0.12);
+  --primary-ink: #F7FBF8;
+  --ok: #4D8B63;
+  --ok-soft: rgba(77, 139, 99, 0.12);
+  --warn: #B7791F;
+  --warn-soft: rgba(183, 121, 31, 0.1);
+  --error: #C05656;
+  --error-soft: rgba(192, 86, 86, 0.12);
+  --danger: #C05656;
+  --danger-strong: #A94444;
+  --danger-soft: rgba(192, 86, 86, 0.14);
+  --info: #5F8F7A;
+  --info-soft: rgba(95, 143, 122, 0.12);
 
-  --overlay: rgba(15, 23, 42, 0.45);
+  --app-canvas: linear-gradient(135deg, #E4F0E8 0%, #F2F7F3 48%, #F8FBF9 100%);
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-sub: rgba(244, 249, 245, 0.78);
+  --glass-border: rgba(77, 124, 91, 0.25);
+  --glass-border-soft: rgba(77, 124, 91, 0.22);
+  --glass-glow: 0 8px 24px rgba(36, 48, 39, 0.05);
+  --glass-blur: 10px;
+
+  --overlay: rgba(31, 58, 42, 0.28);
   --map-filter: none;
-  --shadow: 0 10px 30px rgba(15, 23, 42, 0.09);
+  --shadow: 0 10px 30px rgba(36, 48, 39, 0.08);
 }

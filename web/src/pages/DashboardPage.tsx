@@ -137,10 +137,11 @@ function Status({ tone = "unknown", children }: { tone?: Tone; children: ReactNo
 }
 
 function Value({ label, value, unit }: { label: string; value: string; unit?: string }) {
+  const long = value.length > 7 || value.includes(":");
   return (
     <div className="value">
       <span>{label}</span>
-      <strong>
+      <strong className={long ? "is-long" : undefined}>
         {value}
         {unit && value !== "--" ? <small> {unit}</small> : null}
       </strong>
@@ -213,7 +214,7 @@ export function DashboardPage() {
   const seedBadgeLabel = !seed || seedLoaded == null ? "TIDAK ADA DATA" : (seedRemaining ?? 0) > 0 ? "TERISI" : "KOSONG";
   const lastDropRecord = lastDrop ?? (drops.length > 0 ? drops[drops.length - 1] : null);
   const lastDropClock = lastDropRecord ? `${fmtClock(lastDropRecord.time)} WIB` : "--";
-  const recentDrops = useMemo(() => [...drops].sort((a, b) => b.time - a.time).slice(0, 3), [drops]);
+  const dropHistory = useMemo(() => [...drops].sort((a, b) => b.time - a.time), [drops]);
   const seedsPerDrop = readSeedsPerDrop();
   const camStatusLabel = camState === "live" ? "LIVE" : camState === "connecting" ? "CONNECTING" : camState === "error" ? "ERROR" : "IDLE";
   const videoSrc = `${backend.apiUrl.replace(/\/$/, "")}/video${camKey ? `?retry=${camKey}` : ""}`;
@@ -237,16 +238,14 @@ export function DashboardPage() {
   const windDir = currentWeather ? currentWeather.wd ?? compassFromDeg(currentWeather.wd_deg) ?? "--" : "--";
   const windArrowDeg = currentWeather?.wd_deg ?? null;
   const windSpeedText = currentWeather?.ws == null ? "--" : `${currentWeather.ws} km/jam`;
-  const canDrop = !busy && !!client && backendOnline && !!status?.armed && (seedRemaining ?? 0) > 0;
+  const canDrop = !busy && !!client && backendOnline && (seedRemaining ?? 0) > 0;
   const dropDisabledReason = !client || !backendOnline
     ? "Backend/MQTT offline"
-    : !status?.armed
-      ? "Drone belum armed"
-      : (seedRemaining ?? 0) <= 0
-        ? "Benih habis"
-        : busy
-          ? "Perintah sedang diproses"
-          : "";
+    : (seedRemaining ?? 0) <= 0
+      ? "Benih habis"
+      : busy
+        ? "Perintah sedang diproses"
+        : "";
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 3200);
@@ -293,7 +292,7 @@ export function DashboardPage() {
 
   async function runAction(kind: "drop" | "stop") {
     if (busyRef.current) return;
-    if (kind === "drop" && (!client || !backendOnline || !status?.armed || (seedRemaining ?? 0) <= 0)) return;
+    if (kind === "drop" && (!client || !backendOnline || (seedRemaining ?? 0) <= 0)) return;
     busyRef.current = kind;
     setBusy(kind);
     try {
@@ -392,11 +391,11 @@ export function DashboardPage() {
             <div className="drop-history-mini">
               <div className="drop-history-mini-head">
                 <span className="drop-history-mini-title">Riwayat Drop Terakhir</span>
-                <span className="drop-history-mini-meta">3 TERBARU</span>
+                <span className="drop-history-mini-meta">{dropHistory.length > 0 ? `${dropHistory.length} DATA` : "SEMUA"}</span>
               </div>
-              {recentDrops.length > 0 ? (
+              {dropHistory.length > 0 ? (
                 <ul className="drop-history-mini-list">
-                  {recentDrops.map((drop, idx) => (
+                  {dropHistory.map((drop, idx) => (
                     <li key={`${drop.time}-${idx}`} className="drop-history-mini-row">
                       <span className="drop-history-mini-main">
                         #{drops.length - idx} &middot; {fmtClock(drop.time)} &middot; {fmtCoord(drop.lat, drop.lon, 5)} &middot; {seedsPerDrop} butir
@@ -558,11 +557,9 @@ export function DashboardPage() {
               {motors && motors.length > 0 ? (
                 <div className="motor-bars">
                   {motors.map((motor) => (
-                    <div key={motor.id} className="motor-item motor-bar">
-                      <span className="motor-item-label">M{motor.id}</span>{" "}
-                      <i className="motor-item-bar"><b style={{ width: `${clampPercent(motor.percent)}%` }} /></i>
-                      <strong className="motor-item-val">{numberText(motor.percent, 0)}%</strong>
-                    </div>
+                    <span key={motor.id} className="motor-item">
+                      M{motor.id} <strong>{numberText(motor.percent, 0)}%</strong>
+                    </span>
                   ))}
                 </div>
               ) : (

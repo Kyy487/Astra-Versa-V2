@@ -1,20 +1,39 @@
-﻿@media (min-width: 1100px) {
+﻿html,
+body,
+#root {
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  background: var(--app-canvas);
+  color: var(--text);
+}
+
+body {
+  background-image: var(--app-canvas);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+@media (min-width: 1100px) {
   html,
   body,
   #root {
     height: 100dvh;
+    min-height: 100dvh;
     max-height: 100dvh;
     overflow: hidden;
-    margin: 0;
   }
 }
 
 @media (max-width: 1099px) {
   html,
   body,
-  #root,
-  .command-shell {
+  #root {
     height: auto;
+    min-height: 100dvh;
     overflow-y: auto;
+    overflow-x: hidden;
   }
 }

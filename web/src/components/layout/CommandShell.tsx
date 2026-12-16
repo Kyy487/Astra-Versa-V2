@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
 import { CommandSidebar } from "./CommandSidebar";
@@ -9,6 +9,9 @@ import "../../styles/overview-dashboard.css";
 import "./CommandShell.css";
 
 type NavItem = { to: string; label: string; end?: boolean };
+
+const BASE_W = 1366;
+const BASE_H = 768;
 
 function toneClass(ok: boolean | null): string {
   if (ok === null) return "is-muted";
@@ -36,6 +39,7 @@ export function CommandShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [stopBusy, setStopBusy] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const viewportRef = useRef<HTMLDivElement>(null);
   const status = useDroneStore((s) => s.status);
   const backendOnline = useDroneStore((s) => s.backendOnline);
   const client = useDroneStore((s) => s.client);
@@ -51,6 +55,36 @@ export function CommandShell({
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+    let raf = 0;
+    let last = "";
+    const update = () => {
+      const desktop = window.matchMedia("(min-width: 1100px)").matches;
+      const scale = desktop ? Math.min(window.innerWidth / BASE_W, window.innerHeight / BASE_H) : 1;
+      const ox = desktop ? Math.max(0, (window.innerWidth - BASE_W * scale) / 2) : 0;
+      const oy = desktop ? Math.max(0, (window.innerHeight - BASE_H * scale) / 2) : 0;
+      const next = `${scale}|${ox}|${oy}|${desktop ? 1 : 0}`;
+      if (next === last) return;
+      last = next;
+      el.style.setProperty("--app-scale", String(scale));
+      el.style.setProperty("--app-offset-x", `${ox}px`);
+      el.style.setProperty("--app-offset-y", `${oy}px`);
+      el.dataset.scaled = desktop ? "1" : "0";
+      window.cancelAnimationFrame(raf);
+      raf = window.requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+    };
+    update();
+    window.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("resize", update);
+      window.cancelAnimationFrame(raf);
+    };
   }, []);
 
   const gpsFix = status?.gps_fix ?? null;
@@ -76,7 +110,7 @@ export function CommandShell({
   }
 
   return (
-    <div className="overview-screen">
+    <div className="overview-screen" ref={viewportRef}>
       <div className="command-app">
         <div className="command-shell">
           <CommandSidebar open={sidebarOpen} onToggle={() => setSidebarOpen((open) => !open)} onClose={() => setSidebarOpen(false)} />

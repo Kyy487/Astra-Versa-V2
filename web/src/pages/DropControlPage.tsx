@@ -129,17 +129,17 @@ function ComboChart({ data }: { data: { label: string; value: number }[] }) {
         const bh = (d.value / max) * innerH;
         const x = padL + i * barW + barW * 0.2;
         const y = padT + innerH - bh;
-        return <rect key={`${d.label}-${i}`} x={x} y={y} width={Math.max(2, barW * 0.6)} height={bh} rx="4" fill="#dbe6d9" />;
+        return <rect key={`${d.label}-${i}`} x={x} y={y} width={Math.max(2, barW * 0.6)} height={bh} rx="4" className="drop-chart-bar" />;
       })}
-      <polyline points={linePoints} fill="none" stroke="#6f8f72" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <polyline points={linePoints} fill="none" className="drop-chart-line" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
       {data.map((d, i) => {
         const x = padL + i * barW + barW / 2;
         const y = padT + innerH - (d.value / max) * innerH;
-        return <circle key={`p-${d.label}-${i}`} cx={x} cy={y} r="2.8" fill="#6f8f72" />;
+        return <circle key={`p-${d.label}-${i}`} cx={x} cy={y} r="3" className="drop-chart-point" />;
       })}
       {data.map((d, i) => {
         const x = padL + i * barW + barW / 2;
-        return <text key={`l-${d.label}-${i}`} x={x} y={h - 7} textAnchor="middle" fontSize="9" fill="#64748b">{d.label}</text>;
+        return <text key={`l-${d.label}-${i}`} x={x} y={h - 7} textAnchor="middle" fontSize="9" className="drop-chart-label">{d.label}</text>;
       })}
     </svg>
   );
@@ -191,18 +191,16 @@ export function DropControlPage() {
   const seedRemaining = seed?.remaining ?? null;
   const estWeightG = seedRemaining != null && Number.isFinite(weight) && weight > 0 ? seedRemaining * weight : null;
 
-  const canDrop = !busy && !!client && backendOnline && !!status?.armed && (seedRemaining ?? 0) > 0;
+  const canDrop = !busy && !!client && backendOnline && (seedRemaining ?? 0) > 0;
   const dropDisabledReason = !client || !backendOnline
     ? "Backend/MQTT offline"
-    : !status?.armed
-      ? "Drone belum Armed (disarm/lock aktif)"
-      : (seedRemaining ?? 0) <= 0
-        ? "Benih habis (sisa 0)"
-        : busy === "drop"
-          ? "Drop sedang diproses"
-          : busy
-            ? "Aksi lain sedang berjalan"
-            : null;
+    : (seedRemaining ?? 0) <= 0
+      ? "Benih habis (sisa 0)"
+      : busy === "drop"
+        ? "Drop sedang diproses"
+        : busy
+          ? "Aksi lain sedang berjalan"
+          : null;
 
   const summary = useMemo(() => summarizeDrops(drops), [drops]);
   const buckets = useMemo(() => (spreadMode === "hour" ? dropBucketsByHour(drops) : dropBucketsByDay(drops)), [drops, spreadMode]);
@@ -275,7 +273,7 @@ export function DropControlPage() {
 
   async function run(kind: "drop" | "stop") {
     if (busyRef.current) return;
-    if (kind === "drop" && (!client || !backendOnline || !status?.armed || (seedRemaining ?? 0) <= 0)) return;
+    if (kind === "drop" && (!client || !backendOnline || (seedRemaining ?? 0) <= 0)) return;
     if (kind === "stop" && (!client || !backendOnline)) return;
     busyRef.current = kind;
     setBusy(kind);
@@ -379,17 +377,17 @@ export function DropControlPage() {
 
   const interlockText = !client || !backendOnline
     ? "Backend/MQTT offline. Eksekusi dikunci."
-    : !status?.armed
-      ? "Drone belum Armed. Interlock eksekusi aktif."
-      : (seedRemaining ?? 0) <= 0
-        ? "Muatan kosong. Isi benih sebelum drop."
-        : busy === "drop"
-          ? "Perintah drop sedang diproses..."
-          : "Armed. Siap mengeksekusi drop.";
+    : (seedRemaining ?? 0) <= 0
+      ? "Muatan kosong. Isi benih sebelum drop."
+      : busy === "drop"
+        ? "Perintah drop sedang diproses..."
+        : status?.armed
+          ? "Armed. Siap mengeksekusi drop."
+          : "Siap mengeksekusi drop (mode uji).";
 
   const interlockCls = !client || !backendOnline || (seedRemaining ?? 0) <= 0
     ? "is-bad"
-    : !status?.armed || busy
+    : busy
       ? "is-warn"
       : "is-ok";
 

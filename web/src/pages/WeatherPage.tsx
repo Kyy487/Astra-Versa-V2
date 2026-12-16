@@ -376,24 +376,24 @@ export function WeatherPage() {
                   <svg viewBox="0 0 220 220" className="w-compass-svg" aria-label="Kompas arah angin">
                     <defs>
                       <marker id="windArrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
-                        <path d="M0,0 L8,4 L0,8 z" fill="#4D7C5B" />
+                        <path d="M0,0 L8,4 L0,8 z" className="w-compass-arrow-fill" fill="#4D7C5B" />
                       </marker>
                     </defs>
-                    <circle cx="110" cy="110" r="92" fill="#FBFCFA" stroke="#DCE6DD" strokeWidth="1.5" />
-                    <circle cx="110" cy="110" r="74" fill="none" stroke="#E6ECE7" strokeWidth="1" />
-                    <circle cx="110" cy="110" r="54" fill="none" stroke="#EDF1EE" strokeWidth="1" />
-                    <circle cx="110" cy="110" r="34" fill="none" stroke="#EDF1EE" strokeWidth="1" />
+                    <circle className="w-compass-face" cx="110" cy="110" r="92" fill="#FBFCFA" stroke="#DCE6DD" strokeWidth="1.5" />
+                    <circle className="w-compass-ring" cx="110" cy="110" r="74" fill="none" stroke="#E6ECE7" strokeWidth="1" />
+                    <circle className="w-compass-ring" cx="110" cy="110" r="54" fill="none" stroke="#EDF1EE" strokeWidth="1" />
+                    <circle className="w-compass-ring" cx="110" cy="110" r="34" fill="none" stroke="#EDF1EE" strokeWidth="1" />
                     {[0,30,60,90,120,150,180,210,240,270,300,330].map((deg) => {
                       const rad = (deg - 90) * Math.PI / 180;
                       const major = deg % 90 === 0;
                       const r1 = major ? 82 : 86;
                       const r2 = 92;
-                      return <line key={deg} x1={110 + r1 * Math.cos(rad)} y1={110 + r1 * Math.sin(rad)} x2={110 + r2 * Math.cos(rad)} y2={110 + r2 * Math.sin(rad)} stroke={major ? "#94A3B8" : "#CBD5C8"} strokeWidth={major ? 1.5 : 1} />;
+                      return <line key={deg} className={major ? "w-compass-tick-major" : "w-compass-tick"} x1={110 + r1 * Math.cos(rad)} y1={110 + r1 * Math.sin(rad)} x2={110 + r2 * Math.cos(rad)} y2={110 + r2 * Math.sin(rad)} stroke={major ? "#94A3B8" : "#CBD5C8"} strokeWidth={major ? 1.5 : 1} />;
                     })}
-                    <text x="110" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">N</text>
-                    <text x="208" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">E</text>
-                    <text x="110" y="214" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">S</text>
-                    <text x="12" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">W</text>
+                    <text className="w-compass-cardinal" x="110" y="14" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">N</text>
+                    <text className="w-compass-cardinal" x="208" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">E</text>
+                    <text className="w-compass-cardinal" x="110" y="214" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">S</text>
+                    <text className="w-compass-cardinal" x="12" y="114" textAnchor="middle" fontSize="10" fontWeight="700" fill="#475569">W</text>
                     {windDeg != null && Number.isFinite(windDeg) ? (() => {
                       const rad = (windDeg - 90) * Math.PI / 180;
                       const tail = 42;
@@ -404,19 +404,19 @@ export function WeatherPage() {
                       const y2 = 110 + tip * Math.sin(rad);
                       return (
                         <g>
-                          <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4D7C5B" strokeWidth="3" strokeLinecap="round" markerEnd="url(#windArrow)" />
-                          <circle cx={110} cy={110} r="5" fill="#4D7C5B" />
-                          <circle cx={110} cy={110} r="2.5" fill="#F8FAF8" />
+                          <line className="w-compass-arrow" x1={x1} y1={y1} x2={x2} y2={y2} stroke="#4D7C5B" strokeWidth="3" strokeLinecap="round" markerEnd="url(#windArrow)" />
+                          <circle className="w-compass-arrow-dot" cx={110} cy={110} r="5" fill="#4D7C5B" />
+                          <circle className="w-compass-arrow-hole" cx={110} cy={110} r="2.5" fill="#F8FAF8" />
                         </g>
                       );
                     })() : (
                       <g>
-                        <circle cx="110" cy="110" r="5" fill="#94A3B8" />
-                        <text x="110" y="138" textAnchor="middle" fontSize="9" fill="#94A3B8">Arah --</text>
+                        <circle className="w-compass-arrow-dot" cx="110" cy="110" r="5" fill="#94A3B8" />
+                        <text className="w-compass-na" x="110" y="138" textAnchor="middle" fontSize="9" fill="#94A3B8">Arah --</text>
                       </g>
                     )}
-                    <text x="110" y="106" textAnchor="middle" fontSize="22" fontWeight="800" fill="#0F172A">{wind == null ? "--" : fmtNumber(wind, 1)}</text>
-                    <text x="110" y="120" textAnchor="middle" fontSize="9" fill="#64748B">km/jam</text>
+                    <text className="w-compass-speed" x="110" y="106" textAnchor="middle" fontSize="22" fontWeight="800" fill="#0F172A">{wind == null ? "--" : fmtNumber(wind, 1)}</text>
+                    <text className="w-compass-unit" x="110" y="120" textAnchor="middle" fontSize="9" fill="#64748B">km/jam</text>
                   </svg>
                   <div className="w-compass-dir">
                     {windDir} <span className="w-dot">&middot;</span> {windDeg == null ? "--" : <>{fmtNumber(windDeg, 0)}&deg;</>}

@@ -65,8 +65,8 @@ const iconMapCam = (
 export const operationsNav: NavItem[] = [
   { to: "/dashboard", label: "Dashboard", icon: iconDashboard },
   { to: "/map", label: "Peta & Kamera", icon: iconMapCam },
-  { to: "/drop", label: "Drop benih", icon: iconDrop },
-  { to: "/thruster", label: "Tes thruster", icon: iconThruster },
+  { to: "/drop", label: "Drop Benih", icon: iconDrop },
+  { to: "/thruster", label: "Tes Thruster", icon: iconThruster },
 ];
 
 export const systemNav: NavItem[] = [
