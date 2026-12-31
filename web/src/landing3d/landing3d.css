@@ -59,13 +59,15 @@ html.astra3d-mode.astra3d-locked body {
   .astra3d-root h4,
   .astra3d-root p,
   .astra3d-root ul,
+  .astra3d-root ol,
   .astra3d-root dl,
   .astra3d-root dd {
     margin: 0;
     padding: 0;
   }
 
-  .astra3d-root ul {
+  .astra3d-root ul,
+  .astra3d-root ol {
     list-style: none;
   }
 
