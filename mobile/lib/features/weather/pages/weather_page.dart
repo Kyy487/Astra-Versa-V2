@@ -1,12 +1,21 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
-import '../../../../core/config/app_config.dart';
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../data/datasources/weather_remote_datasource.dart';
-import '../../../../data/models/weather.dart';
-import '../../../../shared/widgets/hud_panel.dart';
+import '../../../core/config/app_config.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../data/datasources/weather_remote_datasource.dart';
+import '../../../data/models/weather.dart';
+import '../../../data/services/weather_location_resolver.dart';
+import '../../../shared/widgets/ambient_crimson_background.dart';
+import '../../../shared/widgets/dotwave_header.dart';
+import '../../../shared/widgets/hud_panel.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
+import '../widgets/weather_forecast_strip.dart';
+import '../widgets/weather_metrics_strip.dart';
+import '../widgets/weather_sync_bar.dart';
+import '../widgets/wind_rose_radar_hero.dart';
+
+enum _RiskLevel { safe, caution, danger }
 
 class WeatherRisk {
   const WeatherRisk({
@@ -70,94 +79,234 @@ WeatherRisk? assessWeatherRisk(WeatherSlot? slot) {
     return const WeatherRisk(
       label: 'DATA CUACA TIDAK LENGKAP',
       tone: PillTone.warn,
-      reason: 'Data angin dan hujan belum lengkap; penilaian otomatis dinonaktifkan.',
+      reason:
+          'Data angin dan hujan belum lengkap; penilaian otomatis dinonaktifkan.',
     );
   }
   return WeatherRisk(
     label: 'AMAN TERBANG',
     tone: PillTone.ok,
-    reason: 'Angin ${wind.toStringAsFixed(1)} m/s · hujan ${rain.toStringAsFixed(1)} mm.',
+    reason:
+        'Angin ${wind.toStringAsFixed(1)} m/s \u2022 hujan ${rain.toStringAsFixed(1)} mm.',
   );
 }
 
-class WeatherPage extends StatelessWidget {
-  const WeatherPage({super.key, required this.provider});
+class _FlightEval {
+  const _FlightEval({
+    required this.level,
+    required this.score,
+  });
 
-  static const fallbackLat = -6.8971983;
-  static const fallbackLon = 107.636371;
+  final _RiskLevel level;
+  final int score;
 
-  final DashboardProvider provider;
+  String get pillText => switch (level) {
+        _RiskLevel.safe => 'AMAN',
+        _RiskLevel.caution => 'WASPADA',
+        _RiskLevel.danger => 'BAHAYA',
+      };
 
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: AppConfig.dummyMode,
-      builder: (context, dummy, _) {
-        return AnimatedBuilder(
-          animation: provider,
-          builder: (context, _) {
-            final status = provider.status;
-            final lat = status.lat ?? fallbackLat;
-            final lon = status.lon ?? fallbackLon;
-            return _WeatherView(
-              key: ValueKey('${lat.toStringAsFixed(2)},${lon.toStringAsFixed(2)},$dummy'),
-              lat: lat,
-              lon: lon,
-              usingFallback: status.lat == null || status.lon == null,
-              usingDummy: dummy,
-            );
-          },
-        );
-      },
-    );
+  Color get color => switch (level) {
+        _RiskLevel.safe => AppColors.statusSafe,
+        _RiskLevel.caution => AppColors.statusWarning,
+        _RiskLevel.danger => AppColors.accentRed,
+      };
+}
+
+_FlightEval _evaluateSlot(WeatherSlot? slot) {
+  if (slot == null) {
+    return const _FlightEval(level: _RiskLevel.caution, score: 0);
+  }
+  final windKmh = (slot.windSpeed ?? 0) * 3.6;
+  final gustKmh = slot.windGustKmh ?? (windKmh * 1.45);
+  final rain = slot.rain ?? 0;
+  final visKm = _parseVisibilityKm(slot.visibility);
+
+  var score = 100 - (windKmh * 0.9).round();
+  if (windKmh > 28 || rain > 2.0 || (visKm != null && visKm < 2.0)) {
+    score -= 42;
+  } else if (windKmh > 18 ||
+      gustKmh > 28 ||
+      rain > 0.5 ||
+      (visKm != null && visKm < 4.0)) {
+    score -= 18;
+  }
+  score = score.clamp(0, 100);
+  final level = score >= 75
+      ? _RiskLevel.safe
+      : (score >= 50 ? _RiskLevel.caution : _RiskLevel.danger);
+  return _FlightEval(level: level, score: score);
+}
+
+double? _parseVisibilityKm(String? raw) {
+  if (raw == null) return null;
+  final t = raw.trim().toLowerCase();
+  final m = RegExp(r'([0-9]+(?:\.[0-9]+)?)').firstMatch(t);
+  if (m == null) return null;
+  final v = double.tryParse(m.group(1)!);
+  if (v == null) return null;
+  if (t.contains('km')) return v;
+  if (t.contains('m')) return v / 1000.0;
+  if (v > 100) return v / 1000.0;
+  return v;
+}
+
+String _windDirShort(String? dir) {
+  if (dir == null || dir.trim().isEmpty) return 'NE';
+  final d = dir.trim().toUpperCase();
+  const map = {
+    'N': 'N', 'NORTH': 'N', 'UTARA': 'N',
+    'NNE': 'NNE', 'UTARA-TIMUR LAUT': 'NNE', 'UTARA TIMUR LAUT': 'NNE',
+    'NE': 'NE', 'TIMUR LAUT': 'NE', 'NORTHEAST': 'NE',
+    'ENE': 'ENE', 'TIMUR-TIMUR LAUT': 'ENE', 'TIMUR TIMUR LAUT': 'ENE',
+    'E': 'E', 'EAST': 'E', 'TIMUR': 'E',
+    'ESE': 'ESE', 'TIMUR-TENGGARA': 'ESE', 'TIMUR TENGGARA': 'ESE',
+    'SE': 'SE', 'TENGGARA': 'SE', 'SOUTHEAST': 'SE',
+    'SSE': 'SSE', 'SELATAN-TENGGARA': 'SSE', 'SELATAN TENGGARA': 'SSE',
+    'S': 'S', 'SOUTH': 'S', 'SELATAN': 'S',
+    'SSW': 'SSW', 'SELATAN-BARAT DAYA': 'SSW', 'SELATAN BARAT DAYA': 'SSW',
+    'SW': 'SW', 'BARAT DAYA': 'SW', 'SOUTHWEST': 'SW',
+    'WSW': 'WSW', 'BARAT-BARAT DAYA': 'WSW', 'BARAT BARAT DAYA': 'WSW',
+    'W': 'W', 'WEST': 'W', 'BARAT': 'W',
+    'WNW': 'WNW', 'BARAT-BARAT LAUT': 'WNW', 'BARAT BARAT LAUT': 'WNW',
+    'NW': 'NW', 'BARAT LAUT': 'NW', 'NORTHWEST': 'NW',
+    'NNW': 'NNW', 'UTARA-BARAT LAUT': 'NNW', 'UTARA BARAT LAUT': 'NNW',
+    'VARIABLE': 'VAR',
+  };
+  return map[d] ?? (d.length <= 3 ? d : d.substring(0, 2));
+}
+
+double _windDirDeg(String? dir) {
+  switch (_windDirShort(dir)) {
+    case 'N': return 0;
+    case 'NNE': return 22;
+    case 'NE': return 42;
+    case 'ENE': return 68;
+    case 'E': return 90;
+    case 'ESE': return 112;
+    case 'SE': return 135;
+    case 'SSE': return 158;
+    case 'S': return 180;
+    case 'SSW': return 202;
+    case 'SW': return 225;
+    case 'WSW': return 248;
+    case 'W': return 270;
+    case 'WNW': return 292;
+    case 'NW': return 315;
+    case 'NNW': return 338;
+    default: return 42;
   }
 }
 
-class _WeatherView extends StatefulWidget {
-  const _WeatherView({
+/// Halaman `CUACA & METEO` (`/weather`) — Avionics Wind Rose Radar dengan
+/// Auto-Location GPS (Drone -> Device/Browser -> ITENAS) & Dual-Layer Fetch
+/// (Backend BMKG ADM4 -> Client Fallback Open-Meteo).
+class WeatherPage extends StatefulWidget {
+  const WeatherPage({
     super.key,
-    required this.lat,
-    required this.lon,
-    required this.usingFallback,
-    required this.usingDummy,
+    required this.provider,
+    this.onOpenMenu,
+    this.service,
+    this.locationResolver,
   });
 
-  final double lat;
-  final double lon;
-  final bool usingFallback;
-  final bool usingDummy;
+  static const fallbackLat = WeatherLocationResolver.itenasLat;
+  static const fallbackLon = WeatherLocationResolver.itenasLon;
+
+  final DashboardProvider provider;
+  final VoidCallback? onOpenMenu;
+  final WeatherService? service;
+  final WeatherLocationResolver? locationResolver;
 
   @override
-  State<_WeatherView> createState() => _WeatherViewState();
+  State<WeatherPage> createState() => _WeatherPageState();
 }
 
-class _WeatherViewState extends State<_WeatherView> {
-  final WeatherService _service = WeatherService();
+class _WeatherPageState extends State<WeatherPage> {
+  late final WeatherService _service;
+  late final bool _ownsService;
+  late final WeatherLocationResolver _resolver;
+
   WeatherForecast? _forecast;
   String? _error;
   bool _loading = true;
+  DateTime? _updatedAt;
+  double? _lastFetchLat;
+  double? _lastFetchLon;
+  int _selectedSlotIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _ownsService = widget.service == null;
+    _service = widget.service ?? WeatherService();
+    _resolver = widget.locationResolver ?? const WeatherLocationResolver();
+    widget.provider.addListener(_onTelemetryChanged);
+    _load(force: true);
   }
 
   @override
   void dispose() {
-    _service.close();
+    widget.provider.removeListener(_onTelemetryChanged);
+    if (_ownsService) _service.close();
     super.dispose();
   }
 
-  Future<void> _load() async {
+  void _onTelemetryChanged() {
+    if (!mounted || _loading) return;
+    final s = widget.provider.status;
+    if (!WeatherLocationResolver.isValidCoordinate(s.lat, s.lon)) return;
+    final shouldRefresh = WeatherLocationResolver.shouldAutoRefresh(
+      nextLat: s.lat!,
+      nextLon: s.lon!,
+      lastLat: _lastFetchLat,
+      lastLon: _lastFetchLon,
+      lastFetchedAt: _updatedAt,
+    );
+    if (shouldRefresh) {
+      _load(force: false);
+    }
+  }
+
+  Future<void> _load({bool force = false}) async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final value = await _service.fetch(widget.lat, widget.lon);
+      final status = widget.provider.status;
+      final resolved = await _resolver.resolve(
+        droneLat: status.lat,
+        droneLon: status.lon,
+      );
       if (!mounted) return;
-      setState(() => _forecast = value);
+
+      final shouldFetch = WeatherLocationResolver.shouldAutoRefresh(
+        nextLat: resolved.lat,
+        nextLon: resolved.lon,
+        lastLat: _lastFetchLat,
+        lastLon: _lastFetchLon,
+        lastFetchedAt: _updatedAt,
+        force: force,
+      );
+      if (!shouldFetch) {
+        setState(() => _loading = false);
+        return;
+      }
+
+      final value = await _service.fetch(
+        resolved.lat,
+        resolved.lon,
+        force: force,
+      );
+      if (!mounted) return;
+      setState(() {
+        _forecast = value;
+        _updatedAt = DateTime.now();
+        _lastFetchLat = resolved.lat;
+        _lastFetchLon = resolved.lon;
+        _selectedSlotIndex = 0;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -166,154 +315,276 @@ class _WeatherViewState extends State<_WeatherView> {
     }
   }
 
+  String _formatWib(DateTime? dt) {
+    if (dt == null) return '--:-- WIB';
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(dt.hour)}:${two(dt.minute)} WIB';
+  }
+
+  String _headerSubtitle() {
+    final fc = _forecast;
+    if (fc == null) return 'BMKG STATION \u2022 ITENAS BANDUNG';
+    final loc = fc.location.trim().isEmpty
+        ? 'ITENAS BANDUNG'
+        : fc.location.trim().toUpperCase();
+    return '${fc.source} \u2022 $loc';
+  }
+
+  String _updatedBarLabel() {
+    final fc = _forecast;
+    if (fc != null) {
+      final loc = fc.location.trim().isEmpty
+          ? 'ITENAS'
+          : fc.location.trim().toUpperCase();
+      final stamp = fc.updatedAtWib ?? _formatWib(_updatedAt);
+      return '${fc.source} $loc \u2022 DIPERBARUI $stamp';
+    }
+    if (_loading) return 'BMKG ITENAS \u2022 MENYINKRONKAN...';
+    return 'BMKG ITENAS \u2022 OFFLINE';
+  }
+
   @override
   Widget build(BuildContext context) {
-    final c = context.dcc;
-    final forecast = _forecast;
-    final current = forecast?.current;
-    final risk = assessWeatherRisk(current);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
-      children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            if (widget.usingDummy)
-              const StatusPill('DUMMY BMKG', tone: PillTone.info)
-            else
-              const StatusPill('BMKG live', tone: PillTone.info),
-            if (widget.usingFallback) const StatusPill('Fallback ITENAS', tone: PillTone.warn),
-            if (risk != null) StatusPill(risk.label, tone: risk.tone),
-          ],
-        ),
-        const SizedBox(height: 10),
-        HudPanel(
-          title: 'Prakiraan cuaca',
-          meta: forecast?.adm4 ?? 'BMKG',
-          padding: const EdgeInsets.all(14),
-          child: _loading
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 28),
-                  child: Center(child: CircularProgressIndicator(color: c.accent)),
-                )
-              : _error != null
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return ValueListenableBuilder<bool>(
+      valueListenable: AppConfig.dummyMode,
+      builder: (context, _, __) {
+        return AnimatedBuilder(
+          animation: widget.provider,
+          builder: (context, _) {
+            final forecast = _forecast;
+            final allSlots = forecast?.slots ?? const <WeatherSlot>[];
+            final previewSlots = allSlots.take(6).toList();
+            final safeIdx = previewSlots.isEmpty
+                ? 0
+                : _selectedSlotIndex.clamp(0, previewSlots.length - 1);
+
+            final activeSlot = (safeIdx == 0 && forecast?.currentOverride != null)
+                ? forecast!.currentOverride
+                : (previewSlots.isNotEmpty
+                    ? previewSlots[safeIdx]
+                    : forecast?.current);
+
+            final hasData = activeSlot != null;
+            final eval = (safeIdx == 0 &&
+                    forecast?.flightScore != null &&
+                    forecast?.flightRiskStatus != null)
+                ? _FlightEval(
+                    level: switch (forecast!.flightRiskStatus!) {
+                      'AMAN' => _RiskLevel.safe,
+                      'BAHAYA' => _RiskLevel.danger,
+                      _ => _RiskLevel.caution,
+                    },
+                    score: forecast.flightScore!,
+                  )
+                : _evaluateSlot(activeSlot);
+
+            final windMs = activeSlot?.windSpeed;
+            final windKmh = windMs != null ? windMs * 3.6 : null;
+            final gustKmh = activeSlot?.windGustKmh ??
+                (windKmh != null ? windKmh * 1.45 : null);
+            final dirShort = _windDirShort(activeSlot?.windDirection);
+            final dirDeg = activeSlot?.windDeg ??
+                _windDirDeg(activeSlot?.windDirection);
+            final shearMs = activeSlot?.windShearMs ??
+                (windKmh != null
+                    ? (windKmh / 25.0).clamp(0.2, 6.0).toDouble()
+                    : null);
+
+            final desc = (activeSlot?.description ?? '').trim();
+            final hum = activeSlot?.humidity;
+            final condSummary = hasData
+                ? '${desc.isEmpty ? "BERAWAN" : desc.toUpperCase()} \u2022 RH ${hum != null ? "${hum.round()}%" : "--%"}'
+                : '-- \u2022 RH --%';
+
+            final rain = activeSlot?.rain;
+            final rainProb = activeSlot?.rainProb ??
+                (rain == null
+                    ? null
+                    : (rain >= 3.0
+                        ? 85
+                        : (rain >= 0.8 ? 55 : (rain > 0 ? 30 : 15))));
+            final visKm = _parseVisibilityKm(activeSlot?.visibility);
+            final cloudPct = activeSlot?.cloudCover ??
+                (hasData
+                    ? (desc.toLowerCase().contains('cerah')
+                        ? 15.0
+                        : (desc.toLowerCase().contains('hujan') ? 75.0 : 35.0))
+                    : null);
+
+            final slotSummaries = [
+              for (final slot in previewSlots)
+                WeatherSlotSummary(
+                  slot: slot,
+                  riskColor: _slotRiskColor(slot),
+                  windKmh: (slot.windSpeed ?? 0) * 3.6,
+                ),
+            ];
+
+            final online = _error == null && hasData;
+
+            return AmbientCrimsonBackground(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // A. Sticky Header seragam dengan lokasi & sumber dinamis
+                  DotwaveHeader(
+                    title: 'CUACA & METEO',
+                    subtitle: _headerSubtitle(),
+                    ready: online,
+                    statusText: eval.pillText,
+                    statusColor: eval.color,
+                    onMenu: widget.onOpenMenu,
+                  ),
+
+                  // Banner hairline amber hanya muncul saat benar-benar offline
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                      child: _BmkgOfflineBanner(
+                        loading: _loading,
+                        onRetry: () => _load(force: true),
+                      ),
+                    ),
+
+                  // Konten scrollable borderless di atas kanvas obsidian
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                       children: [
-                        Text(_error!, style: DccText.mono(c.warn, size: 11)),
-                        const SizedBox(height: 12),
-                        OutlinedButton.icon(
-                          onPressed: _load,
-                          icon: const Icon(Icons.refresh, size: 15),
-                          label: Text('COBA LAGI', style: DccText.head(c.text, size: 12, weight: FontWeight.w700)),
+                        // B. Hero Section — Tactical Wind Rose Radar + Bar Batas Angin
+                        WindRoseRadarHero(
+                          hasData: hasData,
+                          flightScore: hasData ? eval.score : null,
+                          temperatureC: activeSlot?.temperature,
+                          conditionSummary: condSummary,
+                          windKmh: windKmh,
+                          gustKmh: gustKmh,
+                          windDirShort: dirShort,
+                          windDirDeg: dirDeg,
+                          shearMs: shearMs,
                         ),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(forecast!.location, style: DccText.head(c.text, size: 13, weight: FontWeight.w700, ls: 6)),
                         const SizedBox(height: 14),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              current?.temperature?.toStringAsFixed(0) ?? '--',
-                              style: DccText.mono(c.accent, size: 48, weight: FontWeight.w700),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text('°C', style: DccText.mono(c.textSecondary, size: 18)),
-                            ),
-                            const Spacer(),
-                            SizedBox(
-                              width: 120,
-                              child: Text(
-                                current?.description ?? 'Cuaca tidak tersedia',
-                                style: DccText.head(c.text, size: 12, weight: FontWeight.w600, ls: 4),
-                                textAlign: TextAlign.right,
-                              ),
-                            ),
-                          ],
+
+                        // C. Strip Metrik Meteorologi (4 kolom borderless)
+                        WeatherMetricsStrip(
+                          hasData: hasData,
+                          pressureHpa: activeSlot?.pressureHpa,
+                          humidityPct: hum,
+                          rainMmH: rain,
+                          rainProbPct: rainProb,
+                          visibilityKm: visKm,
+                          cloudCoverPct: cloudPct,
+                          shearMs: shearMs,
                         ),
                         const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(child: _Metric(label: 'Angin', value: '${current?.windSpeed?.toStringAsFixed(1) ?? '--'} m/s')),
-                            const SizedBox(width: 8),
-                            Expanded(child: _Metric(label: 'Kelembapan', value: '${current?.humidity?.round() ?? '--'}%')),
-                          ],
+
+                        // D. Section Prakiraan Slot Waktu (interaktif)
+                        WeatherForecastStrip(
+                          items: slotSummaries,
+                          selectedIndex: safeIdx,
+                          loading: _loading,
+                          onSelect: (i) =>
+                              setState(() => _selectedSlotIndex = i),
                         ),
-                        const SizedBox(height: 8),
-                        Row(
-                          children: [
-                            Expanded(child: _Metric(label: 'Hujan', value: '${current?.rain?.toStringAsFixed(1) ?? '--'} mm')),
-                            const SizedBox(width: 8),
-                            Expanded(child: _Metric(label: 'Jarak pandang', value: current?.visibility ?? '--')),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        _Metric(label: 'Arah angin', value: current?.windDirection ?? '--'),
-                        if (risk != null) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            risk.reason,
-                            style: DccText.mono(
-                              risk.tone == PillTone.danger ? c.danger : (risk.tone == PillTone.ok ? c.ok : c.warn),
-                              size: 10,
-                              weight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
                       ],
                     ),
-        ),
-        const SizedBox(height: 10),
-        HudPanel(
-          title: 'Prakiraan berikutnya',
-          padding: const EdgeInsets.all(12),
-          child: forecast == null
-              ? Text('Menunggu data BMKG...', style: DccText.mono(c.textMuted, size: 11))
-              : Column(
-                  children: [
-                    for (final slot in forecast.upcoming)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          children: [
-                            SizedBox(width: 42, child: Text(slot.clock, style: DccText.mono(c.textSecondary, size: 11))),
-                            Expanded(child: Text(slot.description ?? '-', style: DccText.mono(c.text, size: 11))),
-                            Text('${slot.temperature?.toStringAsFixed(0) ?? '--'}°', style: DccText.mono(c.accent, size: 12, weight: FontWeight.w700)),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-        ),
-      ],
+                  ),
+
+                  // E. Fixed Bottom Status & Sync Bar (dinamis mengikuti sumber & lokasi)
+                  WeatherSyncBar(
+                    online: online,
+                    loading: _loading,
+                    updatedLabel: _updatedBarLabel(),
+                    onSync: () => _load(force: true),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
+  }
+
+  Color _slotRiskColor(WeatherSlot slot) {
+    switch ((slot.riskLevel ?? '').toUpperCase()) {
+      case 'AMAN':
+        return AppColors.statusSafe;
+      case 'BAHAYA':
+        return AppColors.accentRed;
+      case 'WASPADA':
+        return AppColors.statusWarning;
+      default:
+        return _evaluateSlot(slot).color;
+    }
   }
 }
 
-class _Metric extends StatelessWidget {
-  const _Metric({required this.label, required this.value});
+/// Banner hairline amber tepat di bawah header saat internet/cuaca gagal dijangkau.
+class _BmkgOfflineBanner extends StatelessWidget {
+  const _BmkgOfflineBanner({
+    required this.loading,
+    required this.onRetry,
+  });
 
-  final String label;
-  final String value;
+  final bool loading;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dcc;
     return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: c.inset, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A1408),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: AppColors.statusWarning.withValues(alpha: 0.40),
+          width: 1,
+        ),
+      ),
+      child: Row(
         children: [
-          Text(label.toUpperCase(), style: DccText.head(c.textMuted, size: 8, weight: FontWeight.w600, ls: 12)),
-          const SizedBox(height: 4),
-          Text(value, style: DccText.mono(c.text, size: 13, weight: FontWeight.w600)),
+          Expanded(
+            child: Text(
+              '\u2022 OFFLINE \u2022 GAGAL MENJANGKAU BMKG',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.mono(
+                color: AppColors.statusWarning,
+                size: 9.2,
+                weight: FontWeight.w600,
+                letterSpacing: 0.5,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Material(
+            color: AppColors.statusWarning.withValues(alpha: 0.14),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(7),
+              side: BorderSide(
+                color: AppColors.statusWarning.withValues(alpha: 0.50),
+                width: 1,
+              ),
+            ),
+            child: InkWell(
+              onTap: loading ? null : onRetry,
+              borderRadius: BorderRadius.circular(7),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                child: Text(
+                  'COBA LAGI',
+                  style: AppTextStyles.mono(
+                    color: AppColors.statusWarning,
+                    size: 9.0,
+                    weight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

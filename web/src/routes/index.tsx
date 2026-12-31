@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router-dom";
 import { AppLayout } from "../components/layout/AppLayout";
 import { DetailLayout } from "../components/layout/DetailLayout";
@@ -21,8 +22,37 @@ import {
   WeatherDetailPage,
 } from "../pages/detail/DetailPages";
 
+const Landing3DPage = lazy(() => import("../landing3d/Landing3DPage"));
+
+const landingFallback = (
+  <div
+    style={{
+      minHeight: "100dvh",
+      width: "100%",
+      background: "#070a12",
+      color: "#e2e8f0",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: "var(--font-mono)",
+      fontSize: "11px",
+      letterSpacing: "0.18em",
+      textTransform: "uppercase",
+    }}
+  >
+    MEMUAT ASTRA VERSA 3D...
+  </div>
+);
+
 export const routes: RouteObject[] = [
-  { path: "/", element: <Navigate to="/dashboard" replace /> },
+  {
+    path: "/",
+    element: (
+      <Suspense fallback={landingFallback}>
+        <Landing3DPage />
+      </Suspense>
+    ),
+  },
   { path: "/dashboard", element: <DashboardPage /> },
   { path: "/map", element: <MapPage /> },
   { path: "/video", element: <Navigate to="/map" replace /> },

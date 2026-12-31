@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../../../core/config/app_config.dart';
 import '../../../core/constants/app_colors.dart';
@@ -7,9 +7,10 @@ import '../../../shared/widgets/hud_panel.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key, required this.provider});
+  const SettingsPage({super.key, required this.provider, this.onOpenMenu});
 
   final DashboardProvider provider;
+  final VoidCallback? onOpenMenu;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -165,7 +166,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Gunakan IP Wi-Fi komputer backend, bukan localhost. Dashboard akan memuat ulang data otomatis.',
+                'Web/desktop di PC yang sama: http://127.0.0.1:8010. Emulator Android: http://10.0.2.2:8010. HP fisik: pakai IP Wi-Fi PC backend (contoh http://192.168.100.68:8010). Simpan untuk memuat ulang data.',
                 style: DccText.mono(c.textMuted, size: 10),
               ),
             ],
@@ -175,3 +176,4 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 }
+

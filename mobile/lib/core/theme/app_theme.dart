@@ -2,6 +2,95 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 
+/// Tipografi taktis global Dotwave / Nothing OS.
+class AppTextStyles {
+  const AppTextStyles._();
+
+  static const List<String> _sansFallback = <String>[
+    'Inter',
+    'Segoe UI',
+    'Roboto',
+    'sans-serif',
+  ];
+
+  static const List<String> _monoFallback = <String>[
+    'Roboto Mono',
+    'monospace',
+  ];
+
+  /// Font dot-matrix bulat terpisah (Doto ROND=100) — KHUSUS judul header
+  /// (`OVERVIEW`) dan angka hero (`142° SE`, `8.3m`, `88%`, `79 / 100`, `26°C`).
+  static TextStyle dotDisplay({
+    Color color = AppColors.textPrimary,
+    double size = 24,
+    double weight = 700,
+    double letterSpacing = 0.8,
+    double height = 1.05,
+  }) =>
+      TextStyle(
+        fontFamily: 'Doto',
+        fontFamilyFallback: const ['JetBrainsMono', 'monospace'],
+        fontSize: size,
+        fontWeight: weight >= 800 ? FontWeight.w800 : FontWeight.w700,
+        fontVariations: <FontVariation>[
+          const FontVariation('ROND', 100),
+          FontVariation('wght', weight),
+        ],
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  /// Monospace untuk label telemetri, koordinat, daftar riwayat drop, sub-label.
+  static TextStyle mono({
+    Color color = AppColors.textPrimary,
+    double size = 11,
+    FontWeight weight = FontWeight.w500,
+    double letterSpacing = 0.4,
+    double height = 1.3,
+  }) =>
+      TextStyle(
+        fontFamily: 'JetBrainsMono',
+        fontFamilyFallback: _monoFallback,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+        fontFeatures: const [FontFeature.tabularFigures()],
+      );
+
+  /// Sans-serif netral untuk label UI pendukung (mendukung tabular figures).
+  static TextStyle ui({
+    Color color = AppColors.textPrimary,
+    double size = 13,
+    FontWeight weight = FontWeight.w500,
+    double letterSpacing = 0,
+    double height = 1.35,
+    bool tabularFigures = false,
+  }) =>
+      TextStyle(
+        fontFamily: 'PlusJakartaSans',
+        fontFamilyFallback: _sansFallback,
+        fontSize: size,
+        fontWeight: weight,
+        color: color,
+        letterSpacing: letterSpacing,
+        height: height,
+        fontFeatures: tabularFigures ? const [FontFeature.tabularFigures()] : null,
+      );
+
+  /// Header section borderless tanpa nomor (`ATTITUDE IMU & OUTPUT MOTOR`, dll.).
+  static TextStyle sectionHeader({Color color = AppColors.textPrimary}) => mono(
+        color: color,
+        size: 11.5,
+        weight: FontWeight.w600,
+        letterSpacing: 1.3,
+        height: 1.2,
+      );
+}
+
 class DccText {
   const DccText._();
 
@@ -36,7 +125,7 @@ class DccText {
         fontSize: size,
         fontWeight: weight,
         color: color,
-        letterSpacing: 0.88, // ~0.08em at 11px
+        letterSpacing: 0.88,
         height: 1.2,
       );
 
@@ -111,7 +200,7 @@ class AppTheme {
         outlineVariant: c.borderStrong,
       ),
       textTheme: textTheme,
-      dividerColor: c.border,
+      dividerColor: c.borderStrong,
       extensions: <ThemeExtension<dynamic>>[c],
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,

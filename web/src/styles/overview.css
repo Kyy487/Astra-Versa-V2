@@ -1,0 +1,1452 @@
+/* ==========================================================================
+   Astra Versa GCS — Overview Page (3-Column Aerospace Bento Grid)
+   Strict 90/8/2 Palette: #050505 Canvas · #0E0E10 Panels · #E61919 Signal Red
+   ========================================================================== */
+
+.ov-grid {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr) 28%;
+  gap: 13px;
+  padding: 13px;
+  flex: 1 1 0%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.ov-col {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- Shared Aerospace Panel Surface ---------- */
+.ov-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--gcs-surface);
+  border: 1px solid var(--gcs-border);
+  border-radius: var(--gcs-radius);
+  padding: 13px 15px;
+  transition: border-color 140ms ease;
+}
+
+.ov-panel:hover {
+  border-color: var(--gcs-border-hover);
+}
+
+.ov-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  flex: 0 0 auto;
+}
+
+.ov-panel-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gcs-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-panel-tag {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--gcs-border);
+  background: var(--gcs-surface-2);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--gcs-text-2);
+  white-space: nowrap;
+}
+
+.ov-panel-tag.is-muted {
+  color: var(--gcs-text-3);
+}
+
+.ov-panel-link {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gcs-text-2);
+  text-decoration: none;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.ov-panel-link:hover {
+  color: var(--gcs-text);
+  background: var(--gcs-surface-2);
+}
+
+.ov-metric-k {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gcs-text-3);
+  line-height: 1.2;
+}
+
+/* ==========================================================================
+   LEFT COLUMN (~26%): Navigation · Seeder · Drop History
+   ========================================================================== */
+.ov-nav-panel {
+  flex: 0 0 auto;
+}
+
+.ov-mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 13px;
+}
+
+.ov-mode-pill {
+  height: 30px;
+  padding: 0 8px;
+  border-radius: var(--gcs-radius-pill);
+  border: 1px solid var(--gcs-border-hover);
+  background: var(--gcs-surface-2);
+  color: var(--gcs-text-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.ov-mode-pill:hover:not(:disabled) {
+  border-color: var(--gcs-text-2);
+  color: var(--gcs-text);
+}
+
+.ov-mode-pill.is-active {
+  background: var(--gcs-text);
+  border-color: var(--gcs-text);
+  color: var(--gcs-canvas);
+}
+
+.ov-mode-pill:disabled {
+  opacity: 1;
+  background: rgba(20, 20, 23, 0.65);
+  color: #71717A;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.ov-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.ov-metric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-top: 2px;
+}
+
+.ov-metric-cell--compact {
+  padding-top: 9px;
+  border-top: 1px solid var(--gcs-border);
+}
+
+.ov-metric-v {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--gcs-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-metric-v small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--gcs-text-2);
+}
+
+.ov-metric-sub {
+  font-size: 10.5px;
+  color: var(--gcs-text-3);
+  line-height: 1.2;
+}
+
+/* ---------- Seeder & Dropper Panel ---------- */
+.ov-seeder-panel {
+  flex: 0 0 auto;
+  gap: 12px;
+}
+
+.ov-seeder-panel .ov-panel-head {
+  margin-bottom: 0;
+}
+
+.ov-seeder-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ov-ring-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  display: grid;
+  place-items: center;
+}
+
+.ov-ring-svg {
+  display: block;
+}
+
+.ov-ring-arc {
+  transition: stroke-dashoffset 220ms ease-out;
+}
+
+.ov-ring-pct {
+  position: absolute;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gcs-text);
+}
+
+.ov-seeder-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ov-seeder-amount {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--gcs-text);
+  white-space: nowrap;
+}
+
+.ov-seeder-amount small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--gcs-text-2);
+}
+
+.ov-seeder-label {
+  font-size: 11.5px;
+  color: var(--gcs-text-2);
+}
+
+.ov-seeder-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--gcs-border);
+}
+
+.ov-seeder-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ov-seeder-stat-val {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gcs-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-seeder-stat-val.is-ready {
+  color: var(--gcs-text);
+}
+
+.ov-seeder-stat-val.is-danger {
+  color: var(--gcs-red);
+}
+
+.ov-seeder-stat-val.is-muted {
+  color: var(--gcs-text-2);
+}
+
+/* Press-and-Hold 1.5s Signal Red CTA */
+.ov-drop-hold-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--gcs-red);
+  border-radius: 8px;
+  background: var(--gcs-red);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.ov-drop-hold-btn:hover:not(:disabled) {
+  background: var(--gcs-red-hover);
+}
+
+.ov-drop-hold-btn:disabled {
+  background: rgba(230, 25, 25, 0.24);
+  border-color: rgba(230, 25, 25, 0.42);
+  color: rgba(244, 244, 246, 0.6);
+}
+
+.ov-drop-hold-btn.is-holding {
+  background: #991111;
+}
+
+.ov-drop-hold-fill {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.26);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.ov-drop-hold-label {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Drop History Panel ---------- */
+.ov-history-panel {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+
+.ov-history-empty {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--gcs-border);
+  background: var(--gcs-surface-2);
+}
+
+.ov-history-empty p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--gcs-text-2);
+}
+
+.ov-history-empty span {
+  font-size: 10.5px;
+  color: var(--gcs-text-3);
+}
+
+.ov-history-table-wrap {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ov-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5px;
+}
+
+.ov-history-table th {
+  padding: 0 4px 7px;
+  border-bottom: 1px solid var(--gcs-border);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gcs-text-3);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.ov-history-table td {
+  padding: 7px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  color: var(--gcs-text-2);
+  white-space: nowrap;
+}
+
+.ov-history-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.ov-history-table th.is-right,
+.ov-history-table td.is-right {
+  text-align: right;
+}
+
+.ov-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ov-status-badge.is-ok {
+  background: var(--gcs-surface-2);
+  border: 1px solid var(--gcs-border-hover);
+  color: var(--gcs-text);
+}
+
+/* ==========================================================================
+   CENTER COLUMN (~46%): Drone Blueprint Canvas (62%) · Attitude IMU (38%)
+   ========================================================================== */
+.ov-blueprint-panel {
+  flex: 62 1 0%;
+  min-height: 0;
+  padding-bottom: 12px;
+}
+
+.ov-blueprint-stage {
+  position: relative;
+  container-type: size;
+  flex: 1 1 0%;
+  min-height: 250px;
+  border-radius: 8px;
+  background: var(--gcs-canvas);
+  border: 1px solid var(--gcs-border);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.ov-blueprint-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.ov-blueprint-radar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ov-blueprint-coords {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: var(--gcs-text-2);
+}
+
+.ov-blueprint-coord-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.ov-blueprint-coords span {
+  color: var(--gcs-text-3);
+  font-size: 9.5px;
+}
+
+.ov-blueprint-coords strong {
+  color: var(--gcs-text);
+  font-weight: 600;
+}
+
+.ov-coord-sep {
+  color: var(--gcs-text-3);
+}
+
+.ov-blueprint-nogps {
+  font-size: 8.5px;
+  letter-spacing: 0.09em;
+  color: var(--gcs-text-3);
+}
+
+.ov-drone-figure {
+  position: relative;
+  z-index: 2;
+  width: min(76cqw, calc(88cqh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  transform: translateY(2%);
+}
+
+.ov-blueprint-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.ov-drone-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.ov-blueprint-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.ov-motor-anchor {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--gcs-canvas);
+  border: 1.8px solid rgba(244, 244, 246, 0.72);
+  pointer-events: none;
+}
+
+.ov-motor-anchor.is-active {
+  background: var(--gcs-red);
+  border-color: var(--gcs-text);
+}
+
+/* 4 Quad-X Motor Callouts */
+.ov-motor-callout {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(14, 14, 16, 0.9);
+  border: 1px solid var(--gcs-border);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ov-motor-callout:hover {
+  border-color: var(--gcs-border-hover);
+  background: var(--gcs-surface-2);
+}
+
+.ov-motor-callout.is-active {
+  border-color: var(--gcs-red-border);
+}
+
+.ov-motor-callout-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ov-motor-callout-top strong {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gcs-text);
+}
+
+.ov-motor-pct {
+  font-size: 10px;
+  color: var(--gcs-red);
+  font-weight: 600;
+}
+
+.ov-motor-callout-sub {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--gcs-text-3);
+  white-space: nowrap;
+}
+
+/* Positioned cleanly in 4 Quad-X corners relative to the shared 4:3 wrapper:
+   M3 sits >= 20px below GPS STANDBY and above left propeller tip */
+.ov-motor-callout.is-m3 { top: 8%; left: -11%; }
+.ov-motor-callout.is-m1 { top: 1%; right: -11%; }
+.ov-motor-callout.is-m2 { bottom: 16%; left: -11%; }
+.ov-motor-callout.is-m4 { bottom: 16%; right: -11%; }
+
+.ov-seeder-callout {
+  position: absolute;
+  bottom: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: var(--gcs-radius-pill);
+  background: rgba(14, 14, 16, 0.92);
+  border: 1px solid var(--gcs-border);
+  color: var(--gcs-text-2);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.ov-seeder-callout:hover {
+  border-color: var(--gcs-border-hover);
+  color: var(--gcs-text);
+}
+
+.ov-seeder-callout.is-hot {
+  border-color: var(--gcs-red);
+  background: var(--gcs-red-soft);
+  color: var(--gcs-text);
+}
+
+.ov-seeder-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gcs-text-3);
+}
+
+.ov-seeder-callout.is-hot .ov-seeder-dot {
+  background: var(--gcs-red);
+}
+
+/* ---------- Attitude IMU & Actuator Panel (~38%) ---------- */
+.ov-attitude-panel {
+  flex: 38 1 0%;
+  min-height: 0;
+}
+
+.ov-attitude-grid {
+  flex: 1 1 0%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.ov-horizon-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ov-horizon-box {
+  width: 122px;
+  height: 122px;
+  display: grid;
+  place-items: center;
+}
+
+.ov-horizon-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ov-horizon-dynamic {
+  transition: transform 140ms ease-out;
+}
+
+.ov-horizon-caption {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--gcs-text-3);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.ov-actuator-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 11px;
+  min-width: 0;
+  height: 100%;
+}
+
+/* Valid 0-359 Compass Tape */
+.ov-compass-tape {
+  position: relative;
+  height: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--gcs-border);
+}
+
+.ov-compass-pointer {
+  font-size: 9px;
+  line-height: 1;
+  color: var(--gcs-text);
+  margin-bottom: 2px;
+}
+
+.ov-compass-track {
+  position: relative;
+  width: 100%;
+  height: 26px;
+}
+
+.ov-compass-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.ov-compass-tick i {
+  display: block;
+  width: 1px;
+  height: 5px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.ov-compass-tick.is-major i {
+  height: 9px;
+  background: rgba(244, 244, 246, 0.65);
+}
+
+.ov-compass-tick span {
+  font-size: 9.5px;
+  color: var(--gcs-text-2);
+  line-height: 1;
+}
+
+/* 3 Compact Actuator/IMU Metrics */
+.ov-actuator-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--gcs-surface-2);
+  border: 1px solid var(--gcs-border);
+}
+
+.ov-act-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.ov-act-stat strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gcs-text);
+  white-space: nowrap;
+}
+
+.ov-act-stat strong.is-ok {
+  color: var(--gcs-text);
+}
+
+.ov-act-stat strong.is-warn {
+  color: var(--gcs-warn);
+}
+
+.ov-act-stat strong.is-muted {
+  color: var(--gcs-text-2);
+}
+
+/* 2x2 Motor Output Bars (M1-M4) */
+.ov-motors-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ov-motors-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  padding-right: 6px;
+}
+
+.ov-motor-bar-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 7px;
+}
+
+.ov-motor-id {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--gcs-text-2);
+}
+
+.ov-motor-track {
+  position: relative;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--gcs-surface-3);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+}
+
+.ov-motor-fill {
+  position: relative;
+  height: 100%;
+  background: var(--gcs-red);
+  transition: width 140ms ease-out;
+}
+
+.ov-motor-tip {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--gcs-text);
+}
+
+.ov-motor-val {
+  font-size: 10px;
+  color: var(--gcs-text-3);
+  text-align: right;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN (~28%): Powercell · Live Mini Map · BMKG Weather
+   ========================================================================== */
+.ov-power-panel {
+  flex: 0 0 auto;
+}
+
+.ov-power-body {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+
+.ov-power-gauge {
+  position: relative;
+  width: 116px;
+  height: 108px;
+  display: grid;
+  place-items: center;
+}
+
+.ov-power-svg {
+  width: 116px;
+  height: 108px;
+  display: block;
+}
+
+.ov-power-arc {
+  transition: stroke-dasharray 240ms ease-out;
+}
+
+.ov-power-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding-top: 13px;
+}
+
+.ov-power-cap {
+  font-size: 9.5px;
+  font-weight: 500;
+  color: #A1A1AA;
+  line-height: 1;
+}
+
+.ov-power-cell-box {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 52px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(230, 25, 25, 0.55);
+  background: rgba(230, 25, 25, 0.08);
+}
+
+.ov-power-cell-box strong {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gcs-text);
+  line-height: 1;
+}
+
+.ov-power-cell-cap {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 10px;
+  border-radius: 0 2px 2px 0;
+  background: rgba(230, 25, 25, 0.65);
+}
+
+.ov-power-badge {
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ov-power-badge.is-optimal {
+  background: var(--gcs-red);
+  color: #ffffff;
+}
+
+.ov-power-badge.is-warn {
+  background: var(--gcs-warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--gcs-warn);
+}
+
+.ov-power-badge.is-critical {
+  background: var(--gcs-red);
+  color: #ffffff;
+}
+
+.ov-power-badge.is-standby {
+  background: var(--gcs-surface-2);
+  border: 1px solid var(--gcs-border);
+  color: var(--gcs-text-2);
+}
+
+.ov-power-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 10px;
+}
+
+.ov-power-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ov-power-metric strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gcs-text);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ov-power-metric strong small {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--gcs-text-2);
+}
+
+.ov-power-metric strong small.is-dim {
+  color: var(--gcs-text-3);
+}
+
+/* ---------- Live Mini Map Panel ---------- */
+.ov-map-panel {
+  flex: 1 1 0%;
+  min-height: 210px;
+}
+
+.ov-map-stage {
+  position: relative;
+  flex: 1 1 0%;
+  min-height: 170px;
+  height: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--gcs-border);
+  background: #0a0a0c;
+}
+
+.ov-leaflet-canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  z-index: 1;
+}
+
+.ov-map-zoom {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--gcs-border-hover);
+  background: rgba(14, 14, 16, 0.92);
+}
+
+.ov-map-zoom-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: var(--gcs-text);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background-color 120ms ease;
+}
+
+.ov-map-zoom-btn + .ov-map-zoom-btn {
+  border-top: 1px solid var(--gcs-border);
+}
+
+.ov-map-zoom-btn:hover {
+  background: var(--gcs-surface-3);
+}
+
+.ov-map-coord-pill {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgba(5, 5, 5, 0.86);
+  border: 1px solid var(--gcs-border);
+  font-size: 10px;
+  color: var(--gcs-text);
+  pointer-events: none;
+}
+
+/* Custom Leaflet Markers */
+.ov-map-drone-icon,
+.ov-map-wp-icon {
+  background: transparent;
+  border: 0;
+}
+
+.ov-map-drone-wrap {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+
+.ov-map-radar-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(230, 25, 25, 0.78);
+  background: rgba(230, 25, 25, 0.14);
+}
+
+.ov-map-wp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ov-map-wp-label {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(5, 5, 5, 0.88);
+  border: 1px solid var(--gcs-border-hover);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--gcs-text);
+  white-space: nowrap;
+}
+
+.ov-map-wp-pin {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gcs-red);
+  border: 1.5px solid var(--gcs-text);
+}
+
+/* ---------- Weather Summary Panel (BMKG) ---------- */
+.ov-weather-panel {
+  flex: 0 0 auto;
+  gap: 10px;
+}
+
+.ov-weather-panel .ov-panel-head {
+  margin-bottom: 0;
+}
+
+.ov-weather-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ov-weather-temp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ov-weather-temp {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--gcs-text);
+}
+
+.ov-weather-desc {
+  font-size: 12px;
+  color: var(--gcs-text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-weather-wind-col {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.ov-weather-wind-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.ov-weather-wind-copy strong {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gcs-text);
+  white-space: nowrap;
+}
+
+.ov-wind-compass {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+}
+
+.ov-weather-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--gcs-text-2);
+  padding-top: 8px;
+  border-top: 1px solid var(--gcs-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-weather-mid strong {
+  color: var(--gcs-text);
+  font-weight: 600;
+}
+
+.ov-weather-sep {
+  color: var(--gcs-text-3);
+}
+
+.ov-weather-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ov-weather-decision {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ov-weather-decision i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.ov-weather-decision.is-safe {
+  background: var(--gcs-text);
+  color: var(--gcs-canvas);
+}
+
+.ov-weather-decision.is-warn {
+  background: var(--gcs-warn-soft);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: var(--gcs-warn);
+}
+
+.ov-weather-decision.is-bad {
+  background: var(--gcs-red);
+  color: #ffffff;
+}
+
+.ov-weather-decision.is-muted {
+  background: var(--gcs-surface-2);
+  border: 1px solid var(--gcs-border);
+  color: var(--gcs-text-2);
+}
+
+.ov-weather-status {
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--gcs-border);
+  background: var(--gcs-surface-2);
+  color: var(--gcs-text-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.ov-weather-status:hover {
+  border-color: var(--gcs-border-hover);
+  color: var(--gcs-text);
+}
+
+.ov-weather-status.is-default {
+  border-color: var(--gcs-border-hover);
+  color: var(--gcs-text-2);
+}
+
+.ov-weather-status.is-live {
+  border-color: rgba(34, 197, 94, 0.35);
+  color: var(--gcs-ok);
+}
+
+.ov-weather-status.is-bad {
+  border-color: var(--gcs-red-border);
+  color: var(--gcs-red);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+   ========================================================================== */
+@media (max-width: 1360px) and (min-width: 1180px) {
+  .ov-grid {
+    grid-template-columns: 27% minmax(0, 1fr) 28%;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .ov-col {
+    gap: 10px;
+  }
+
+  .ov-panel {
+    padding: 11px 12px;
+  }
+
+  .ov-metric-v {
+    font-size: 15px;
+  }
+
+  .ov-attitude-grid {
+    grid-template-columns: 124px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .ov-horizon-box {
+    width: 108px;
+    height: 108px;
+  }
+}
+
+@media (max-width: 1179px) {
+  .ov-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    padding: 12px;
+  }
+
+  .ov-col-center {
+    grid-column: 1 / -1;
+    order: -1;
+  }
+
+  .ov-blueprint-stage {
+    min-height: 320px;
+  }
+
+  .ov-map-stage,
+  .ov-leaflet-canvas {
+    min-height: 260px;
+    height: 260px;
+  }
+}
+
+@media (max-width: 767px) {
+  .ov-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .ov-col {
+    gap: 10px;
+  }
+
+  .ov-mode-pill {
+    min-height: 38px;
+  }
+
+  .ov-drop-hold-btn {
+    min-height: 44px;
+  }
+
+  .ov-attitude-grid {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .ov-blueprint-stage {
+    min-height: 280px;
+  }
+
+  .ov-drone-figure {
+    width: min(88cqw, calc(82cqh * 4 / 3));
+  }
+
+  .ov-motor-callout {
+    padding: 4px 7px;
+  }
+
+  .ov-motor-callout.is-m3 { top: 12%; left: -3%; }
+  .ov-motor-callout.is-m1 { top: 2%; right: -3%; }
+  .ov-motor-callout.is-m2 { bottom: 14%; left: -3%; }
+  .ov-motor-callout.is-m4 { bottom: 14%; right: -3%; }
+
+  .ov-motor-callout-sub {
+    display: none;
+  }
+
+  .ov-power-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .ov-power-grid {
+    width: 100%;
+  }
+
+  .ov-weather-foot {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-panel,
+  .ov-mode-pill,
+  .ov-ring-arc,
+  .ov-drop-hold-btn,
+  .ov-horizon-dynamic,
+  .ov-motor-fill,
+  .ov-power-arc,
+  .ov-motor-callout,
+  .ov-seeder-callout {
+    transition: none;
+  }
+}

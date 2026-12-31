@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_map: ^8.3.2
+  http: ^1.2.2
   latlong2: ^0.10.1
   path_provider: ^2.1.6
   pdf: ^3.13.1
@@ -22,6 +23,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/logo_astra_versa.png
+    - assets/images/logo_astra_versa_wireframe.png
   fonts:
     - family: PlusJakartaSans
       fonts:
@@ -34,3 +39,6 @@ flutter:
           weight: 500
         - asset: assets/fonts/JetBrainsMono-Bold.ttf
           weight: 700
+    - family: Doto
+      fonts:
+        - asset: assets/fonts/Doto-Variable.ttf

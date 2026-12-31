@@ -1,70 +1,204 @@
-import { useEffect, useState } from "react";
-import { ConnectionBadge } from "./ConnectionBadge";
-import { EmergencyStopButton } from "../thruster/EmergencyStopButton";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { useDroneStore } from "../../store/droneStore";
-import { useSettingsStore } from "../../store/settingsStore";
+import { useToast } from "../ui/Toast";
+import type { ThrusterStopResponse } from "../../types";
 
-const logo = "/assets/favicon.png";
+export interface TopbarProps {
+  contextTitle?: string;
+  contextSub?: ReactNode;
+  onMenuClick?: () => void;
+  menuOpen?: boolean;
+  onEmergencyStop?: () => void;
+}
 
-export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
-  const status = useDroneStore((state) => state.status);
-  const theme = useSettingsStore((state) => state.theme);
-  const setTheme = useSettingsStore((state) => state.setTheme);
-  const [now, setNow] = useState(() => new Date());
-  const isDark = theme === "dark";
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const time = now.toLocaleTimeString("id-ID", { hour12: false });
-  const date = now.toLocaleDateString("id-ID", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+function DotMatrixMark() {
+  const dots: { x: number; y: number; active: boolean }[] = [
+    { x: 4, y: 4, active: true },
+    { x: 20, y: 4, active: true },
+    { x: 8, y: 8, active: true },
+    { x: 16, y: 8, active: true },
+    { x: 12, y: 12, active: true },
+    { x: 8, y: 16, active: true },
+    { x: 16, y: 16, active: true },
+    { x: 4, y: 20, active: true },
+    { x: 20, y: 20, active: true },
+    { x: 12, y: 4, active: false },
+    { x: 4, y: 12, active: false },
+    { x: 20, y: 12, active: false },
+    { x: 12, y: 20, active: false },
+  ];
 
   return (
-    <header className="topbar">
-      <div className="topbar-left">
-        <button className="btn btn-ghost btn-sm sidebar-toggle" onClick={onMenuClick} aria-label="Buka menu">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <div className="brand">
-          <span className="brand-mark" aria-hidden>
-            <img className="brand-logo" src={logo} alt="" />
-          </span>
-          <div>
-            <div className="brand-name">Astra Versa</div>
-            <div className="brand-sub">Ground station</div>
-          </div>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      {dots.map((d, i) => (
+        <circle
+          key={i}
+          cx={d.x}
+          cy={d.y}
+          r={d.active ? 1.85 : 1.05}
+          fill={d.active ? "#E61919" : "rgba(230, 25, 25, 0.28)"}
+        />
+      ))}
+    </svg>
+  );
+}
+
+type DotTone = "ok" | "warn" | "danger" | "muted";
+
+export function Topbar({
+  contextTitle = "Overview",
+  contextSub,
+  onMenuClick,
+  menuOpen = false,
+  onEmergencyStop,
+}: TopbarProps) {
+  const status = useDroneStore((s) => s.status);
+  const backendOnline = useDroneStore((s) => s.backendOnline);
+  const client = useDroneStore((s) => s.client);
+  const send = useDroneStore((s) => s.send);
+  const lastStatusAt = useDroneStore((s) => s.lastStatusAt);
+  const { push: toast } = useToast();
+
+  const [stopBusy, setStopBusy] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const hasStatus = status != null;
+  const pixhawkOnline = Boolean(status?.connected);
+  const gpsFix = status?.gps_fix ?? null;
+  const gpsLabel =
+    gpsFix === null
+      ? "--"
+      : gpsFix >= 6
+        ? "RTK FIX"
+        : gpsFix === 5
+          ? "RTK FLT"
+          : gpsFix >= 3
+            ? "3D FIX"
+            : gpsFix === 2
+              ? "2D FIX"
+              : "NO FIX";
+  const gpsTone: DotTone =
+    gpsFix === null ? "danger" : gpsFix >= 3 ? "ok" : gpsFix === 2 ? "warn" : "danger";
+
+  const ageSec = lastStatusAt > 0 ? Math.max(0, Math.floor((now - lastStatusAt) / 1000)) : null;
+  const telLabel = ageSec === null ? "--" : ageSec <= 3 ? "LIVE" : `${ageSec}S`;
+  const telTone: DotTone =
+    ageSec === null ? "danger" : ageSec <= 5 ? "ok" : ageSec <= 15 ? "warn" : "danger";
+
+  const armed = status?.armed === true;
+  const armTone: DotTone = !hasStatus ? "muted" : armed ? "warn" : "muted";
+  const armLabel = armed ? "ARMED" : "DISARMED";
+
+  const subtitleText =
+    typeof contextSub === "string" && contextSub.trim().length > 0
+      ? contextSub
+      : `SISTEM KONTROL UTAMA // ${contextTitle.toUpperCase()} · ITENAS BANDUNG`;
+
+  async function handleEmergencyStop() {
+    if (onEmergencyStop) {
+      onEmergencyStop();
+      return;
+    }
+    if (stopBusy) return;
+    if (!client || !backendOnline) {
+      toast("Backend/MQTT offline. Perintah stop darurat tidak terkirim, putuskan daya manual jika darurat.", "error");
+      return;
+    }
+    setStopBusy(true);
+    try {
+      const res = await send<ThrusterStopResponse>("thruster-stop");
+      toast(
+        res.stopped ? "STOP DARURAT terkirim. Aktuator dihentikan." : "Thruster sudah dalam keadaan berhenti.",
+        res.stopped ? "ok" : "info",
+      );
+    } catch (err) {
+      toast(`Stop darurat gagal: ${err instanceof Error ? err.message : String(err)}`, "error");
+    } finally {
+      setStopBusy(false);
+    }
+  }
+
+  return (
+    <header className="gcs-topbar">
+      <div className="gcs-topbar-left">
+        {onMenuClick ? (
+          <button
+            type="button"
+            className="gcs-menu-trigger"
+            onClick={onMenuClick}
+            aria-label={menuOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
+            aria-expanded={menuOpen}
+            aria-controls="gcs-sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? (
+                <path d="M6 6 18 18M18 6 6 18" />
+              ) : (
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
+        ) : null}
+
+        <Link to="/dashboard" className="gcs-brand-mark" aria-label="Astra Versa GCS Overview">
+          <DotMatrixMark />
+        </Link>
+
+        <div className="gcs-brand-copy">
+          <span className="gcs-brand-title">ASTRA VERSA GCS</span>
+          <span className="gcs-brand-sub">{subtitleText}</span>
         </div>
       </div>
-      <div className="topbar-clock" aria-label="Waktu lokal">
-        <div className="time">{time}</div>
-        <div className="date">{date}</div>
+
+      <div className="gcs-topbar-center" role="status" aria-label="Status avionik real-time">
+        <div className="gcs-avionics-strip">
+          <span className="gcs-av-item">
+            <i className={`gcs-dot is-${backendOnline ? "ok" : "danger"}`} aria-hidden="true" />
+            <span>API:</span>
+            <strong className={backendOnline ? "is-ok" : "is-off"}>{backendOnline ? "ONLINE" : "OFFLINE"}</strong>
+          </span>
+          <span className="gcs-av-item">
+            <i className={`gcs-dot is-${pixhawkOnline ? "ok" : "danger"}`} aria-hidden="true" />
+            <span>PIXHAWK:</span>
+            <strong className={pixhawkOnline ? "is-ok" : "is-off"}>{pixhawkOnline ? "ONLINE" : "OFFLINE"}</strong>
+          </span>
+          <span className="gcs-av-item">
+            <i className={`gcs-dot is-${telTone}`} aria-hidden="true" />
+            <span>TEL:</span>
+            <strong className="gcs-mono-num">{telLabel}</strong>
+          </span>
+          <span className="gcs-av-item">
+            <i className={`gcs-dot is-${gpsTone}`} aria-hidden="true" />
+            <span>GPS:</span>
+            <strong className="gcs-mono-num">{gpsLabel}</strong>
+          </span>
+          <span className="gcs-av-item">
+            <i className={`gcs-dot is-${armTone}`} aria-hidden="true" />
+            <strong className={armed ? "is-warn" : undefined}>{armLabel}</strong>
+          </span>
+        </div>
       </div>
-      <div className="topbar-right">
+
+      <div className="gcs-topbar-right">
         <button
           type="button"
-          className="icon-btn"
-          onClick={() => setTheme(isDark ? "light" : "dark")}
-          aria-label={isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
-          title={isDark ? "Tema terang" : "Tema gelap"}
+          className="gcs-estop-btn"
+          onClick={() => void handleEmergencyStop()}
+          disabled={stopBusy}
+          title={backendOnline ? "Kirim perintah STOP DARURAT (thruster-stop)" : "Backend/MQTT offline"}
         >
-          {isDark ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="12" cy="12" r="4" />
-              <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4" />
-            </svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8z" />
-            </svg>
-          )}
+          {stopBusy ? "[MENGHENTIKAN...]" : "[STOP DARURAT]"}
         </button>
-        <ConnectionBadge />
-        <span className={`badge ${status?.armed ? "badge-error" : "badge-primary"}`}>{status?.armed ? "ARMED" : "DISARMED"}</span>
-        <EmergencyStopButton />
+
+        <div className="gcs-operator-pill" title="Sesi operator aktif">
+          OP: JEK // ACTIVE
+        </div>
       </div>
     </header>
   );

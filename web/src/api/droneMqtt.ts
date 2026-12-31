@@ -1,75 +1,7 @@
 import mqtt, { type MqttClient } from "mqtt";
+import type { CommandName, CommandResponse, DroneStatus, DropRecord, MqttInfo } from "../types";
 
-// ---------- Tipe data (sama dengan GET /status dan GET /mqtt) ----------
-export interface DroneStatus {
-  connected: boolean;
-  mode: string | null;
-  armed: boolean;
-  lat: number | null;
-  lon: number | null;
-  alt: number | null;
-  pitch: number | null;
-  roll: number | null;
-  yaw: number | null;
-  speed: number | null;
-  voltage: number | null;
-  current: number | null;
-  gps_fix: number | null;
-  satellites: number | null;
-  motors: { id: number; pwm: number; percent: number }[] | null;
-  battery: {
-    capacity_mah: number;
-    used_mah: number;
-    remaining_mah: number;
-    remaining_percent: number;
-    avg_current: number | null;
-    estimated_minutes_left: number | null;
-    low: boolean;
-  };
-  seed: { loaded: number; dropped: number; remaining: number };
-  avg_speed: number | null;
-}
-
-export interface DropRecord {
-  time: number;
-  lat: number | null;
-  lon: number | null;
-  thrust: number;
-  duration: number;
-}
-
-export interface MqttInfo {
-  enabled: boolean;
-  commands_enabled: boolean;
-  connected: boolean;
-  host: string;
-  port: number;
-  ws_port: number;
-  base_topic: string;
-  topics: {
-    online: string;
-    status: string;
-    drop_event: string;
-    response: string;
-    commands: Record<string, string>;
-  };
-}
-
-export interface CommandResponse<T = unknown> {
-  cmd: string;
-  ok: boolean;
-  request_id?: string | number;
-  data?: T;
-  error?: { code: string; detail: string };
-}
-
-export type CommandName =
-  | "drop"
-  | "drop-config"
-  | "seed-load"
-  | "battery"
-  | "thruster-test"
-  | "thruster-stop";
+export type { CommandName, CommandResponse, DroneStatus, DropRecord, MqttInfo };
 
 // ---------- Klien ----------
 export interface DroneClientOptions {

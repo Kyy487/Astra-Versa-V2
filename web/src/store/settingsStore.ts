@@ -29,7 +29,7 @@ export const SETTINGS_DEFAULTS = {
   weatherUseManual: false,
   weatherLat: "",
   weatherLon: "",
-  theme: "light" as const,
+  theme: "dark" as const,
 };
 
 export const useSettingsStore = create<SettingsState>()(

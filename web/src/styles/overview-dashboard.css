@@ -1965,7 +1965,26 @@
     display: none;
   }
 
-  .overview-screen .command-sidebar-scrim { display: none; }}
+  .overview-screen .command-sidebar-scrim { display: none; }
+
+  .overview-screen .command-help-pop {
+    position: absolute;
+    left: calc(100% + 8px);
+    bottom: 10px;
+    width: 240px;
+    padding: 10px 10px 10px 12px;
+    border: 1px solid rgba(77, 124, 91, 0.25);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 10px 28px rgba(36, 48, 39, 0.12);
+    color: #1E3A2F;
+    z-index: 30;
+  }
+  .overview-screen .command-help-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .overview-screen .command-help-pop-head strong { font-size: 12px; line-height: 1.2; }
+  .overview-screen .command-help-pop-close { width: 24px; height: 24px; border: 1px solid rgba(77,124,91,0.22); border-radius: 7px; background: transparent; color: inherit; cursor: pointer; }
+  .overview-screen .command-help-pop-list { margin: 0; padding-left: 16px; display: grid; gap: 6px; font-size: 10.5px; line-height: 1.45; color: #475569; }
+  .overview-screen .command-help-pop-list b { color: #1E3A2F; }}
 
 @media (max-width: 1200px) {
   .overview-screen .cockpit {
@@ -2631,6 +2650,10 @@
   border-color: rgba(248, 113, 113, 0.78);
 }
 :root[data-theme="dark"] .overview-screen .command-sidebar-section { color: #7DD3C7; }
+:root[data-theme="dark"] .overview-screen .command-help-pop { background: rgba(8,23,28,0.96); border-color: rgba(45,212,191,0.42); box-shadow: 0 0 16px rgba(45,212,191,0.12); color: #F0FDFA; }
+:root[data-theme="dark"] .overview-screen .command-help-pop-close { border-color: rgba(45,212,191,0.35); color: #CCFBF1; }
+:root[data-theme="dark"] .overview-screen .command-help-pop-list { color: #CBD5E1; }
+:root[data-theme="dark"] .overview-screen .command-help-pop-list b { color: #5EEAD4; }
 :root[data-theme="dark"] .overview-screen .command-sidebar:not(.open) .command-sidebar-section { background: rgba(45, 212, 191, 0.25); color: transparent; }
 :root[data-theme="dark"] .overview-screen .command-nav-link { color: #CBD5E1; }
 :root[data-theme="dark"] .overview-screen .command-nav-link:hover {

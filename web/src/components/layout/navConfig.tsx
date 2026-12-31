@@ -6,71 +6,88 @@ export interface NavItem {
   icon: ReactNode;
 }
 
-const iconDashboard = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="3" y="3" width="7" height="9" rx="1" />
-    <rect x="14" y="3" width="7" height="5" rx="1" />
-    <rect x="14" y="12" width="7" height="9" rx="1" />
-    <rect x="3" y="16" width="7" height="5" rx="1" />
-  </svg>
-);
-
-
-const iconDrop = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <path d="M12 3c3.5 4.2 6 7.2 6 10.2A6 6 0 0 1 6 13.2C6 10.2 8.5 7.2 12 3z" />
-  </svg>
-);
-
-const iconThruster = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="8" />
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-  </svg>
-);
-
-const iconBattery = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <rect x="2" y="7" width="18" height="12" rx="2" />
-    <path d="M22 10h2a2 2 0 0 1 0 4h-2" />
-    <path d="M6 12v.01" />
-  </svg>
-);
-
-
-const iconWeather = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-    <circle cx="8" cy="9" r="4" />
-    <path d="M8 2v2M3.5 4.5 5 6M2 9h2M3.5 13.5 5 12" />
-    <path d="M14 18h5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 9 12" />
-    <path d="M13 21l-1 2M17 21l-1 2" />
-  </svg>
-);
-
-const iconSettings = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="3" />
-    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.8 4.9 17 7M7 17l-2.1 2.1" />
+const iconOverview = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
   </svg>
 );
 
 const iconMapCam = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M9 3 3 5v13l6-2 6 2 6-2V3l-6 2-6-2Z" />
-    <path d="M9 3v13M15 5v13" />
-    <circle cx="15.5" cy="10.5" r="1.5" fill="currentColor" stroke="none" />
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 4 3.5 6.2v13.6L9 17.6l6 2.2 5.5-2.2V4L15 6.2 9 4Z" />
+    <path d="M9 4v13.6M15 6.2v13.6" />
   </svg>
 );
 
-export const operationsNav: NavItem[] = [
-  { to: "/dashboard", label: "Dashboard", icon: iconDashboard },
+const iconSeeder = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="7" cy="17" r="2.2" />
+    <circle cx="17" cy="7" r="2.2" />
+    <circle cx="16.5" cy="16.5" r="2" />
+    <path d="M8.7 15.3 15.3 8.7" />
+    <path d="M9.2 17h5.3" />
+  </svg>
+);
+
+const iconThruster = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M13 2.5 5 13.5h6l-1 8 9-11h-6l0-8Z" />
+  </svg>
+);
+
+const iconBattery = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <rect x="2.5" y="7" width="16.5" height="10" rx="2" />
+    <path d="M21.5 10v4" />
+    <path d="M6.5 10.5v3M10.5 10.5v3" />
+  </svg>
+);
+
+const iconWeather = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7.5 18h9.2a4.3 4.3 0 0 0 .8-8.5A5.8 5.8 0 0 0 6.3 11 3.6 3.6 0 0 0 7.5 18Z" />
+  </svg>
+);
+
+const iconSettings = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="3.2" />
+    <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+  </svg>
+);
+
+const iconExit = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+    <path d="m16 17 5-5-5-5" />
+    <path d="M21 12H9" />
+  </svg>
+);
+
+export const primaryRailNav: NavItem[] = [
+  { to: "/dashboard", label: "Overview", icon: iconOverview },
   { to: "/map", label: "Peta & Kamera", icon: iconMapCam },
-  { to: "/drop", label: "Drop Benih", icon: iconDrop },
+  { to: "/drop", label: "Penaburan Benih", icon: iconSeeder },
   { to: "/thruster", label: "Tes Thruster", icon: iconThruster },
+  { to: "/battery", label: "Baterai & Daya", icon: iconBattery },
+  { to: "/weather", label: "Cuaca & Meteorologi", icon: iconWeather },
 ];
 
-export const systemNav: NavItem[] = [
-  { to: "/battery", label: "Baterai", icon: iconBattery },
-  { to: "/weather", label: "Cuaca", icon: iconWeather },
-  { to: "/settings", label: "Pengaturan", icon: iconSettings },
-];
+export const settingsNavItem: NavItem = {
+  to: "/settings",
+  label: "Pengaturan",
+  icon: iconSettings,
+};
+
+export const exitNavItem: NavItem = {
+  to: "/",
+  label: "Keluar ke Beranda",
+  icon: iconExit,
+};
+
+// Backwards-compatible exports for legacy consumers
+export const operationsNav: NavItem[] = primaryRailNav.slice(0, 4);
+export const systemNav: NavItem[] = [...primaryRailNav.slice(4), settingsNavItem];

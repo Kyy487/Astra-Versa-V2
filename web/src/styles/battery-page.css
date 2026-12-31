@@ -1,363 +1,1338 @@
-.command-main--battery { width: 100%; max-width: none; margin: 0 auto; }
+/* ==========================================================================
+   Astra Versa GCS — Baterai & Daya (Spatial Power-Mesh 2-Column Hub)
+   Strict 90/8/2 Aerospace Palette (#050505 / #0E0E10 / #F4F4F6 / #E61919)
+   Viewport-locked zero page-scroll layout for 1366x768, 1440x900, 1920x1080
+   ========================================================================== */
 
-.battery-ops {
-  --bat-sage: #6f8f72;
-  --bat-sage-btn: #4D7252;
-  --bat-sage-dark: #58765c;
-  --bat-ink: #2f3f35;
-  --bat-muted: #64748b;
-  --bat-line: rgba(111, 143, 114, 0.2);
-  --bat-card: rgba(252, 253, 251, 0.96);
-  --bat-danger: #d96557;
-  --bat-amber: #d4a017;
+.command-main--battery {
+  padding: 0 !important;
+  overflow: hidden !important;
+  height: calc(100dvh - 56px);
+  background: #050505;
+}
+
+.spm-page {
   display: grid;
-  grid-template-columns: minmax(0, 1.38fr) minmax(0, 1fr);
-  gap: 12px;
-  padding: 10px 12px;
-  flex: 1;
+  grid-template-columns: minmax(0, 1fr) clamp(304px, 28.5%, 430px);
   height: 100%;
-  min-height: 0;
+  width: 100%;
   overflow: hidden;
-  box-sizing: border-box;
+  background: #050505;
+  color: #f4f4f6;
 }
-.battery-col { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
-.battery-card {
-  min-width: 0; min-height: 0; display: flex; flex-direction: column;
-  border: 1px solid var(--bat-line); border-radius: 14px; background: var(--bat-card);
-  box-shadow: 0 8px 24px rgba(36, 48, 39, 0.05); overflow: hidden;
-}
-.battery-card-history { flex: 1 1 0; }
-.battery-col-left > .battery-card:first-child { flex: 0 0 auto; }
-.battery-col-right > .battery-card:first-child { flex: 1.25 1 0; }
-.battery-col-right > .battery-card-cycles { flex: 0.75 1 0; }
 
-.battery-card-head {
-  display: grid;
-  grid-template-columns: minmax(6px, 1fr) auto auto;
+/* ==========================================================================
+   LEFT COLUMN (~71%) — Open Spatial Canvas + Multi-Trace Oscilloscope
+   ========================================================================== */
+.spm-left-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  padding: 14px 20px 12px 22px;
+  gap: 10px;
+  background: #050505;
+  overflow: hidden;
+}
+
+/* ---------- Zone A: Spatial Power-Mesh Open Stage (~72%) ---------- */
+.spm-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.spm-stage-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 75% 75% at 54% 48%, rgba(0, 0, 0, 0.9), transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 54% 48%, rgba(0, 0, 0, 0.9), transparent 100%);
+  z-index: 0;
+}
+
+.spm-stage-marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spm-stage-eyebrow {
+  position: absolute;
+  top: 2px;
+  left: 52%;
+  transform: translateX(-50%);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* ---------- Left Floating HUD Cluster ---------- */
+.spm-hud-left {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  bottom: 2px;
+  width: 222px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  z-index: 4;
+}
+
+.spm-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(16px, 1.35vw, 20px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f4f4f6;
+}
+
+/* Large Dual-Ring Gauge */
+.spm-ring-wrap {
+  position: relative;
+  width: clamp(132px, 18.8vh, 156px);
+  height: clamp(132px, 18.8vh, 156px);
+  margin: 0 auto 0 6px;
+  flex-shrink: 0;
+}
+
+.spm-ring-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spm-ring-arc {
+  transition: stroke-dashoffset 0.35s ease, stroke 0.25s ease;
+}
+
+.spm-ring-center {
+  position: absolute;
+  inset: 16%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+.spm-ring-bat-ico {
+  margin-bottom: 5px;
+  opacity: 0.85;
+}
+
+.spm-ring-pct {
+  font-size: clamp(23px, 2.05vw, 28px);
+  font-weight: 700;
+  line-height: 1;
+  color: #f4f4f6;
+  letter-spacing: -0.02em;
+}
+
+.spm-ring-pct.is-empty {
+  color: #71717a;
+}
+
+.spm-ring-cap {
+  font-size: 10px;
+  color: #a1a1aa;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+
+/* Status Pill under Gauge */
+.spm-status-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 7px;
+  margin-left: 16px;
+  padding: 4px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(14, 14, 16, 0.85);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.spm-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #63636a;
+  flex-shrink: 0;
+}
+
+.spm-status-pill.is-ok {
+  border-color: rgba(34, 197, 94, 0.28);
+  color: #e4e4e7;
+}
+.spm-status-pill.is-ok .spm-status-dot {
+  background: #22c55e;
+}
+
+.spm-status-pill.is-warn {
+  border-color: rgba(245, 158, 11, 0.32);
+  color: #fbbf24;
+}
+.spm-status-pill.is-warn .spm-status-dot {
+  background: #f59e0b;
+}
+
+.spm-status-pill.is-critical {
+  border-color: rgba(230, 25, 25, 0.45);
+  background: rgba(230, 25, 25, 0.12);
+  color: #fca5a5;
+}
+.spm-status-pill.is-critical .spm-status-dot {
+  background: #e61919;
+}
+
+/* Cell Delta & Compact Chip Grid */
+.spm-balance-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spm-balance-head {
+  display: flex;
   align-items: center;
   gap: 6px;
-  padding: 10px 12px 0;
-  min-height: 28px;
-  flex: 0 0 auto;
-}
-.battery-head-spacer { min-width: 0; }
-.battery-card-head h2 {
-  margin: 0; color: var(--text); font-size: 13.5px; line-height: 1.2; font-weight: 600;
-  white-space: nowrap; text-align: center;
-}
-.battery-badge {
-  justify-self: end; flex: none; display: inline-flex; align-items: center; gap: 6px;
-  padding: 2px 8px; border-radius: 9999px; font-size: 10px; line-height: 1.2; font-weight: 600;
-  white-space: nowrap; border: 1px solid transparent;
-}
-.battery-badge.is-ok { color: #55715a; background: var(--glass-sub); border-color: var(--glass-border-soft); }
-.battery-badge.is-warn { color: #a16207; background: #fefce8; border-color: #fde68a; }
-.battery-badge.is-bad { color: #b45353; background: #fdf4f4; border-color: #f2dede; }
-.battery-badge.is-neutral { color: var(--text-dim); background: var(--glass-sub); border-color: var(--glass-border-soft); }
-
-/* Left top */
-.battery-capacity-layout {
-  display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px;
-  padding: 12px; min-height: 0; flex: 1;
-}
-.battery-capacity-visual { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.battery-visual-top { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.battery-icon { width: 72px; flex: none; display: flex; flex-direction: column; align-items: center; }
-.battery-icon-cap {
-  width: 28px; height: 7px; border: 2px solid #94a3b8; border-bottom: 0; border-radius: 4px 4px 0 0;
-  background: #eef2f6; box-sizing: border-box;
-}
-.battery-icon-body {
-  position: relative; width: 58px; height: 112px; border: 2px solid #94a3b8; border-radius: 10px;
-  background: var(--glass-sub); overflow: hidden; box-sizing: border-box;
-}
-.battery-icon-fill {
-  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 0%;
-  border-radius: 5px; background: linear-gradient(180deg, #86a789 0%, #6f8f72 100%);
-  transition: height .25s ease;
-}
-.battery-icon.is-low .battery-icon-fill { background: linear-gradient(180deg, #e28a7d 0%, #d96557 100%); }
-.battery-icon.is-empty .battery-icon-fill { display: none; }
-.battery-icon-critical {
-  position: absolute; left: 4px; right: 4px; bottom: 4px; height: 6px;
-  border-radius: 3px; background: #dc5f52; opacity: .9;
-}
-.battery-icon-warn {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  color: #dc4a3d; z-index: 2;
-}
-.battery-visual-readout { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.battery-big-pct { color: var(--text); font-size: 32px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
-.battery-big-label { color: var(--text-dim); font: 700 10px/1.2 var(--font-mono); letter-spacing: .08em; margin-top: 4px; }
-.battery-big-cap { color: var(--text-muted); font-size: 14px; line-height: 1.3; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
-
-.battery-consumption { margin-top: auto; }
-.battery-consumption-head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin-bottom: 6px; color: var(--text-muted); font-size: 10px; }
-.battery-consumption-head span { font-weight: 700; }
-.battery-consumption-head strong { color: var(--text-dim); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
-.battery-consumption-bar { height: 10px; border-radius: 999px; background: #e3eae2; overflow: hidden; }
-.battery-consumption-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #d97757 0%, #e29a5a 100%); }
-.battery-consumption-bar.is-low i { background: linear-gradient(90deg, #dc5f52 0%, #e07a5f 100%); }
-
-.battery-mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
-.battery-mini-stat { min-width: 0; padding: 8px 0 0; border-top: 1px solid var(--glass-border-soft); }
-.battery-mini-stat span { display: block; margin-bottom: 4px; color: var(--text-dim); font: 700 9px/1.2 var(--font-mono); letter-spacing: .03em; white-space: nowrap; }
-.battery-mini-stat strong { display: block; color: #2f3f35; font-size: 12px; line-height: 1.25; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.battery-mini-stat strong.is-sage { color: #58765c; }
-.battery-mini-stat strong.is-warn { color: #c96a4b; }
-
-/* telemetry 2x2 */
-.battery-telemetry-side { min-width: 0; min-height: 0; display: flex; }
-.battery-metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; width: 100%; }
-.battery-metric { min-width: 0; padding: 12px; border: 1px solid var(--glass-border-soft); border-radius: 12px; background: var(--glass-sub); display: flex; flex-direction: column; }
-.battery-metric-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.battery-metric-label { color: var(--text-dim); font: 700 9px/1.2 var(--font-mono); letter-spacing: .04em; }
-.battery-metric-icon { color: #7f9784; display: inline-flex; align-items: center; justify-content: center; }
-.battery-metric-value { display: block; color: #2f3f35; font: 700 28px/1 var(--font-sans); line-height: 1; font-variant-numeric: tabular-nums; }
-.battery-metric-value small { font-size: 14px; font-weight: 700; color: var(--text-dim); margin-left: 2px; }
-.battery-metric-sub { display: block; margin-top: auto; padding-top: 8px; color: var(--text-dim); font-size: 10px; line-height: 1.35; }
-
-/* charts */
-.battery-charts {
-  padding: 10px 12px 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
-  flex: 1 1 0; min-height: 0; overflow: hidden;
-}
-.battery-chart-block {
-  min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 0 0;
-  border-top: 1px solid rgba(111,143,114,.1);
-}
-.battery-chart-meta { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; flex: 0 0 auto; }
-.battery-chart-name { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 11px; font-weight: 700; min-width: 0; }
-.battery-chart-name i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-.battery-chart-meta strong { color: #2f3f35; font: 700 13px/1 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.battery-chart-wrap { min-width: 0; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-.battery-chart-wrap .chart { height: 100% !important; min-height: 0; flex: 1 1 0; }
-.battery-chart-wrap .chart-legend { display: none; }
-.battery-chart-wrap .chart-plot { min-height: 0; flex: 1 1 auto; }
-.battery-chart-wrap .chart-svg { width: 100%; height: 100%; }
-.battery-chart-wrap .chart-empty { height: 100%; min-height: 72px; }
-
-/* right config */
-.battery-config-sections { padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
-.battery-subsection { min-width: 0; }
-.battery-subtitle { margin: 0 0 6px; color: var(--text-muted); font: 700 11px/1.2 var(--font-sans); }
-
-.battery-safety { display: flex; flex-direction: column; gap: 0; }
-.battery-safety-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 7px 0; border-bottom: 1px solid rgba(111,143,114,.1);
-}
-.battery-safety-row:last-child { border-bottom: 0; padding-bottom: 0; }
-.battery-safety-label { color: var(--text-muted); font-size: 12px; line-height: 1.35; }
-.battery-safety-right { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.battery-safety-val { color: #2f3f35; font-size: 12px; line-height: 1.35; font-weight: 700; font-variant-numeric: tabular-nums; }
-.battery-safety-val.ok { color: #55715a; }
-.battery-safety-val.warn { color: #b7791f; }
-.battery-safety-val.bad { color: #c96a4b; }
-.battery-safety-val.neutral { color: var(--text-dim); }
-.battery-pill {
-  display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
-  font: 700 10px/1.2 var(--font-sans); white-space: nowrap; border: 1px solid transparent;
-}
-.battery-pill.ok { color: #55715a; background: var(--glass-sub); border-color: var(--glass-border-soft); }
-.battery-pill.warn { color: #a16207; background: #fefce8; border-color: #fde68a; }
-.battery-pill.bad { color: #b45353; background: #fdf4f4; border-color: #f2dede; }
-.battery-pill.neutral { color: var(--text-dim); background: var(--glass-sub); border-color: var(--glass-border-soft); }
-
-.battery-form { display: flex; flex-direction: column; gap: 8px; }
-.battery-field { min-width: 0; }
-.battery-label { display: block; margin-bottom: 4px; color: var(--text-muted); font: 700 11px/1.2 var(--font-sans); }
-.battery-cap-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.battery-input {
-  min-width: 0; width: 100%; height: 36px; padding: 0 10px; border: 1px solid rgba(111,143,114,.28); border-radius: 10px;
-  background: var(--glass-bg-strong); color: var(--bat-ink); font: 600 13px/1 var(--font-sans); outline: none; box-sizing: border-box;
-}
-.battery-input:focus { border-color: rgba(111,143,114,.6); box-shadow: 0 0 0 3px rgba(111,143,114,.1); }
-.battery-presets { display: flex; gap: 6px; flex: none; }
-.battery-chip {
-  height: 30px; padding: 0 10px; border: 1px solid var(--glass-border-soft); border-radius: 8px; background: #f7faf7;
-  color: #55715a; font: 700 11px/1 var(--font-mono); cursor: pointer; white-space: nowrap;
-}
-.battery-chip:hover, .battery-chip.active { background: #edf4ee; border-color: rgba(111,143,114,.36); color: #3f5b45; }
-.battery-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
-.battery-stepper { display: flex; align-items: center; gap: 8px; }
-.battery-step-btn {
-  width: 36px; height: 36px; flex: none; border: 1px solid rgba(111,143,114,.28); border-radius: 10px;
-  background: #f7faf7; color: var(--bat-sage-dark); font: 700 18px/1 var(--font-sans); cursor: pointer;
-}
-.battery-step-btn:hover { background: var(--glass-sub); }
-.battery-input-step { width: 100%; text-align: center; }
-.battery-hint { margin: 0; color: var(--text-dim); font-size: 10px; line-height: 1.45; }
-.battery-hint.is-error { color: #b45353; }
-.battery-hint.is-ok { color: #55715a; }
-.battery-hint.is-warn { color: #a16207; }
-.battery-btn-primary {
-  width: 100%; min-height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--bat-sage-btn);
-  color: var(--glass-bg-strong); font: 700 13px/1 var(--font-sans); cursor: pointer; box-shadow: 0 8px 18px rgba(77,114,82,.18);
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 2px; flex: 0 0 auto;
-}
-.battery-btn-primary:hover:not(:disabled) { background: #436647; }
-.battery-btn-primary:disabled { background: #cbd5c8; color: #6b7c70; box-shadow: none; cursor: not-allowed; }
-
-/* cycle history */
-.battery-cycle-list { list-style: none; margin: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
-.battery-cycle-row {
-  display: grid; grid-template-columns: 34px 52px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center;
-  padding: 9px 10px; border: 1px solid var(--glass-border-soft); border-radius: 10px; background: var(--glass-sub); min-width: 0;
-}
-.battery-cycle-no { color: #55715a; font: 700 11px/1 var(--font-mono); }
-.battery-cycle-time { color: var(--text-muted); font: 600 11px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; }
-.battery-cycle-profile { color: var(--text-muted); font: 700 11px/1.25 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.battery-cycle-used { color: var(--text-dim); font: 600 10px/1.25 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
-.battery-cycle-empty {
-  margin: 10px 12px 12px; padding: 14px 12px; border: 1px dashed rgba(111,143,114,.28); border-radius: 10px;
-  background: var(--glass-sub); color: var(--text-dim); font-size: 11px; line-height: 1.5;
+  font-size: 11px;
+  color: #a1a1aa;
 }
 
+.spm-balance-head strong {
+  color: #f4f4f6;
+  font-weight: 600;
+}
+
+.spm-balance-head strong.is-muted {
+  color: #71717a;
+}
+
+.spm-balance-head strong.is-danger {
+  color: #e61919;
+}
+
+.spm-cell-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.spm-cell-chips.is-scroll {
+  max-height: 76px;
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.spm-cell-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(14, 14, 16, 0.85);
+  font-size: 10.5px;
+  line-height: 1.1;
+}
+
+.spm-cell-chip.is-danger {
+  border-color: rgba(230, 25, 25, 0.45);
+  background: rgba(230, 25, 25, 0.08);
+}
+
+.spm-cell-chip-k {
+  color: #71717a;
+}
+
+.spm-cell-chip-v {
+  color: #f4f4f6;
+  font-weight: 600;
+}
+
+.spm-cell-chip.is-danger .spm-cell-chip-v {
+  color: #fca5a5;
+}
+
+.spm-cell-chip-v.is-muted {
+  color: #71717a;
+  font-weight: 500;
+}
+
+/* Cycle Consumption Full-Width Track */
+.spm-cycle-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.spm-cycle-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.spm-cycle-label {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a1a1aa;
+}
+
+.spm-cycle-pct {
+  font-size: 10px;
+  color: #a1a1aa;
+}
+
+.spm-cycle-track {
+  position: relative;
+  width: 100%;
+  height: 9px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.spm-cycle-fill {
+  height: 100%;
+  background-color: rgba(244, 244, 246, 0.24);
+  background-image: repeating-linear-gradient(
+    90deg,
+    #f4f4f6 0 2px,
+    transparent 2px 4px
+  );
+  transition: width 0.3s ease;
+}
+
+.spm-cycle-fill.is-danger {
+  background-color: rgba(230, 25, 25, 0.28);
+  background-image: repeating-linear-gradient(
+    90deg,
+    #e61919 0 2px,
+    transparent 2px 4px
+  );
+}
+
+.spm-cycle-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 5px;
+  font-size: 10px;
+  color: #71717a;
+  white-space: nowrap;
+}
+
+.spm-cycle-meta strong {
+  color: #a1a1aa;
+  font-weight: 500;
+}
+
+.spm-cycle-sep {
+  color: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Center Modular PowercellMeshViewport ---------- */
+.spm-mesh-stage {
+  position: absolute;
+  inset: 18px 0 0 182px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.spm-mesh-frame {
+  position: relative;
+  width: min(94cqw, calc(100cqh * 4 / 3));
+  aspect-ratio: 4 / 3;
+  transform: translate(-1%, 3%);
+}
+
+.spm-mesh-orbit,
+.spm-mesh-img,
+.spm-mesh-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.spm-mesh-img {
+  object-fit: contain;
+  user-select: none;
+  filter: contrast(1.06) brightness(0.98);
+}
+
+.spm-mesh-img.is-low {
+  filter: contrast(1.1) brightness(1.02);
+}
+
+.spm-cell-callout {
+  position: absolute;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 10, 12, 0.9);
+  font-size: 10.5px;
+  line-height: 1.15;
+  white-space: nowrap;
+  pointer-events: auto;
+  z-index: 3;
+}
+
+.spm-cell-callout.is-dense {
+  padding: 2px 6px;
+  font-size: 9.5px;
+}
+
+.spm-cell-callout.is-danger {
+  border-color: rgba(230, 25, 25, 0.55);
+  background: rgba(28, 10, 12, 0.92);
+}
+
+.spm-cell-callout-id {
+  color: #a1a1aa;
+  font-weight: 600;
+}
+
+.spm-cell-callout-val {
+  color: #f4f4f6;
+  font-weight: 600;
+}
+
+.spm-cell-callout-val.is-muted {
+  color: #71717a;
+  font-weight: 500;
+}
+
+.spm-cell-callout-extra {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Top-Right Floating Telemetry Cluster ---------- */
+.spm-hud-right {
+  position: absolute;
+  top: 34px;
+  right: 2px;
+  width: clamp(256px, 29%, 326px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 4;
+}
+
+.spm-telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+  row-gap: 12px;
+}
+
+.spm-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.spm-stat-k {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c8c96;
+  white-space: nowrap;
+}
+
+.spm-stat-v {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.spm-stat-v strong {
+  font-size: clamp(16px, 1.45vw, 20px);
+  font-weight: 700;
+  color: #f4f4f6;
+}
+
+.spm-stat-v strong.is-muted {
+  color: #71717a;
+}
+
+.spm-stat-u {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a1a1aa;
+}
+
+.spm-stat-sub {
+  font-size: 11px;
+  color: #71717a;
+  margin-left: 1px;
+}
+
+.spm-stat-note {
+  font-size: 10px;
+  color: #71717a;
+  line-height: 1.2;
+}
+
+.spm-low-note {
+  align-self: flex-end;
+  width: calc(50% - 9px);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 10.5px;
+  line-height: 1.3;
+  color: #d97777;
+}
+
+.spm-low-note strong {
+  font-weight: 600;
+  color: #e67c7c;
+}
+
+.spm-low-note.is-active,
+.spm-low-note.is-active strong {
+  color: #e61919;
+}
+
+/* ==========================================================================
+   ZONE B: RIWAYAT DAYA HISTORIS // MULTI-TRACE POWER SCOPE (~28%)
+   ========================================================================== */
+.spm-scope {
+  flex: 0 0 clamp(148px, 23vh, 188px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+
+.spm-scope-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.spm-scope-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e4e4e7;
+  white-space: nowrap;
+}
+
+.spm-scope-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.spm-legend-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spm-legend-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 14, 16, 0.65);
+  color: #63636a;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.spm-legend-pill:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #d4d4d8;
+}
+
+.spm-legend-pill.is-active {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #141417;
+  color: #f4f4f6;
+}
+
+.spm-legend-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  opacity: 0.35;
+}
+
+.spm-legend-pill.is-active .spm-legend-dot {
+  opacity: 1;
+}
+
+.spm-legend-dot.is-bat {
+  background: #f4f4f6;
+}
+
+.spm-legend-dot.is-volt {
+  background: #a1a1aa;
+}
+
+.spm-legend-dot.is-amp {
+  background: #e61919;
+}
+
+/* Uniform Segmented Time Range Selector (1m | 5m | 10m) */
+.spm-range-seg {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0e0e10;
+}
+
+.spm-range-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  min-width: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #8c8c96;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.spm-range-btn:hover {
+  color: #f4f4f6;
+}
+
+.spm-range-btn.is-active {
+  background: #f4f4f6;
+  color: #050505;
+}
+
+/* Oscilloscope Canvas */
+.spm-scope-canvas {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #09090b;
+  overflow: hidden;
+}
+
+.spm-scope-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spm-scope-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 16px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(14, 14, 16, 0.92);
+  font-size: 11px;
+  color: #d4d4d8;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.spm-scope-empty-sub {
+  font-size: 10.5px;
+  color: #71717a;
+}
+
+.spm-scope-tooltip {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 10, 12, 0.92);
+  font-size: 10px;
+  color: #d4d4d8;
+  pointer-events: none;
+}
+
+.spm-scope-tooltip .is-amp {
+  color: #f87171;
+}
+
+.spm-scope-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #63636a;
+  line-height: 1;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   RIGHT COLUMN (~29%) — Safety Config & Battery Cycle History
+   ========================================================================== */
+.spm-right-rail {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: #0b0b0d;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 16px 18px 14px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+/* Top Config Form */
+.spm-cfg-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.spm-cfg-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.spm-cfg-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f4f4f6;
+}
+
+.spm-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.spm-lock-pill.is-locked {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #a1a1aa;
+}
+
+.spm-lock-pill.is-ready {
+  border: 1px solid rgba(34, 197, 94, 0.32);
+  background: rgba(34, 197, 94, 0.1);
+  color: #4ade80;
+}
+
+.spm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.spm-field-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #a1a1aa;
+  letter-spacing: 0.02em;
+}
+
+/* Uniform Capacity Preset Chips */
+.spm-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spm-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111114;
+  color: #8c8c96;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.spm-preset-chip:hover {
+  border-color: rgba(255, 255, 255, 0.25);
+  color: #e4e4e7;
+}
+
+.spm-preset-chip.is-active {
+  border-color: #f4f4f6;
+  background: rgba(244, 244, 246, 0.07);
+  color: #f4f4f6;
+  font-weight: 600;
+}
+
+/* Capacity Full-Width Input */
+.spm-cap-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 36px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #101013;
+  transition: border-color 0.15s ease;
+}
+
+.spm-cap-input-wrap:focus-within {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.spm-cap-input {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f4f4f6;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: right;
+  padding: 0 46px 0 12px;
+  -moz-appearance: textfield;
+}
+
+.spm-cap-input::-webkit-inner-spin-button,
+.spm-cap-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.spm-cap-suffix {
+  position: absolute;
+  right: 12px;
+  font-size: 11px;
+  color: #71717a;
+  pointer-events: none;
+}
+
+/* Full-Width Steppers (Jumlah Sel & Batas Aman) */
+.spm-stepper {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 6px;
+}
+
+.spm-step-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121215;
+  color: #d4d4d8;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.spm-step-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #18181c;
+  color: #f4f4f6;
+}
+
+.spm-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.spm-step-input {
+  width: 100%;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #101013;
+  color: #f4f4f6;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.spm-step-input:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.spm-step-input::-webkit-inner-spin-button,
+.spm-step-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Interlock Banner */
+.spm-interlock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.spm-interlock.is-locked {
+  border: 1px solid rgba(230, 25, 25, 0.36);
+  background: rgba(230, 25, 25, 0.1);
+  color: #fca5a5;
+}
+
+.spm-interlock.is-ready {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #a1a1aa;
+}
+
+.spm-interlock-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.spm-interlock.is-locked .spm-interlock-dot {
+  background: #e61919;
+}
+
+.spm-interlock.is-ready .spm-interlock-dot {
+  background: #22c55e;
+}
+
+/* Primary Action Button (Save & Reset Cycle) */
+.spm-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #141417;
+  color: #71717a;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: not-allowed;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.spm-save-btn.is-ready {
+  border-color: #f4f4f6;
+  background: #f4f4f6;
+  color: #050505;
+  cursor: pointer;
+}
+
+.spm-save-btn.is-ready:hover {
+  background: #ffffff;
+}
+
+.spm-save-msg {
+  margin: -2px 0 0;
+  font-size: 10.5px;
+  color: #a1a1aa;
+  line-height: 1.3;
+}
+
+.spm-save-msg.is-error {
+  color: #f87171;
+}
+
+/* ---------- Bottom Section: Battery Cycle History ---------- */
+.spm-cycles-section {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 12px;
+  gap: 8px;
+}
+
+.spm-cycles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.spm-cycles-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e4e4e7;
+}
+
+.spm-cycles-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 0 0;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+.spm-cycles-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.spm-cycles-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+
+.spm-cycle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.spm-cycle-row:last-child {
+  border-bottom: 0;
+}
+
+.spm-cycle-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.spm-cycle-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.spm-cycle-no {
+  color: #71717a;
+  font-weight: 500;
+}
+
+.spm-cycle-dot {
+  color: #52525b;
+}
+
+.spm-cycle-volt {
+  color: #f4f4f6;
+}
+
+.spm-cycle-volt.is-muted {
+  color: #71717a;
+}
+
+.spm-cycle-sub {
+  font-size: 10.5px;
+  color: #71717a;
+  padding-left: 22px;
+}
+
+.spm-cycle-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.spm-cycle-used-k {
+  font-size: 10px;
+  color: #71717a;
+}
+
+.spm-cycle-used-v {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f4f4f6;
+}
+
+.spm-cycle-used-v.is-muted {
+  color: #71717a;
+}
+
+.spm-cycles-empty {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 7px;
+  border: 1px dashed rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.015);
+  font-size: 11px;
+  color: #71717a;
+  text-align: center;
+}
+
+/* ==========================================================================
+   COMPACT VIEWPORT TUNING (1366x768)
+   ========================================================================== */
+@media (max-height: 800px) and (min-width: 1100px) {
+  .spm-left-col {
+    padding: 10px 16px 10px 18px;
+    gap: 8px;
+  }
+
+  .spm-hud-left {
+    width: 210px;
+    gap: 6px;
+  }
+
+  .spm-hud-right {
+    top: 28px;
+    gap: 6px;
+  }
+
+  .spm-telemetry-grid {
+    row-gap: 8px;
+    column-gap: 14px;
+  }
+
+  .spm-right-rail {
+    padding: 12px 14px 10px;
+    gap: 10px;
+  }
+
+  .spm-cfg-section {
+    gap: 8px;
+  }
+
+  .spm-cap-input-wrap,
+  .spm-save-btn {
+    height: 32px;
+  }
+
+  .spm-step-btn,
+  .spm-step-input {
+    height: 30px;
+  }
+
+  .spm-cycle-row {
+    padding: 7px 0;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE FALLBACK (< 1100px)
+   ========================================================================== */
 @media (max-width: 1099px) {
-  .battery-ops { grid-template-columns: 1fr; height: auto; overflow: visible; }
-  .battery-col { overflow: visible; min-height: auto; }
-  .battery-capacity-layout { grid-template-columns: 1fr; }
-  .battery-charts { grid-template-columns: 1fr; min-height: 420px; }
-  .battery-chart-block { min-height: 120px; }
-  .battery-cycle-list { justify-content: flex-start; }
+  .command-main--battery {
+    height: auto;
+    overflow: visible !important;
+  }
+
+  .spm-page {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow: visible;
+  }
+
+  .spm-left-col {
+    height: auto;
+    overflow: visible;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .spm-stage {
+    min-height: 540px;
+  }
+
+  .spm-scope {
+    flex: none;
+    height: 195px;
+  }
+
+  .spm-right-rail {
+    height: auto;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .spm-cycles-list {
+    max-height: 260px;
+  }
 }
-@media (max-width: 700px) {
-  .battery-metric-grid { grid-template-columns: 1fr; }
-  .battery-cap-row { flex-direction: column; align-items: stretch; }
-  .battery-presets { justify-content: flex-start; }
-  .battery-form-grid { grid-template-columns: 1fr; }
-  .battery-visual-top { flex-direction: column; align-items: flex-start; }
-}
 
-/* ===== /battery only: Dark Glassy Abyssal Teal + Mint-Turquoise Glow ===== */
-[data-theme="dark"] .command-main--battery .battery-card {
-  background: rgba(8, 23, 28, 0.86);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(45, 212, 191, 0.50);
-  box-shadow: 0 0 12px rgba(45, 212, 191, 0.16), inset 0 0 8px rgba(45, 212, 191, 0.06);
-}
-[data-theme="dark"] .command-main--battery .battery-card-head h2,
-[data-theme="dark"] .command-main--battery .battery-big-pct,
-[data-theme="dark"] .command-main--battery .battery-big-cap,
-[data-theme="dark"] .command-main--battery .battery-mini-stat strong,
-[data-theme="dark"] .command-main--battery .battery-metric-value,
-[data-theme="dark"] .command-main--battery .battery-chart-meta strong,
-[data-theme="dark"] .command-main--battery .battery-safety-val,
-[data-theme="dark"] .command-main--battery .battery-cycle-profile,
-[data-theme="dark"] .command-main--battery .battery-cycle-time { color: #F0FDFA; }
+@media (max-width: 767px) {
+  .spm-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: auto;
+  }
 
-[data-theme="dark"] .command-main--battery .battery-big-label,
-[data-theme="dark"] .command-main--battery .battery-mini-stat span,
-[data-theme="dark"] .command-main--battery .battery-metric-label,
-[data-theme="dark"] .command-main--battery .battery-subtitle,
-[data-theme="dark"] .command-main--battery .battery-label,
-[data-theme="dark"] .command-main--battery .battery-chart-name,
-[data-theme="dark"] .command-main--battery .battery-safety-label { color: #99F6E4; }
+  .spm-stage-eyebrow {
+    position: static;
+    transform: none;
+    text-align: center;
+    white-space: normal;
+  }
 
-[data-theme="dark"] .command-main--battery .battery-consumption-head,
-[data-theme="dark"] .command-main--battery .battery-consumption-head strong,
-[data-theme="dark"] .command-main--battery .battery-metric-sub,
-[data-theme="dark"] .command-main--battery .battery-metric-value small,
-[data-theme="dark"] .command-main--battery .battery-cycle-used,
-[data-theme="dark"] .command-main--battery .battery-hint { color: #CBD5E1; }
+  .spm-hud-left,
+  .spm-hud-right,
+  .spm-mesh-stage {
+    position: static;
+    width: 100%;
+    inset: auto;
+  }
 
-/* badges / pills */
-[data-theme="dark"] .command-main--battery .battery-badge,
-[data-theme="dark"] .command-main--battery .battery-pill { background: rgba(11,32,38,0.88); border-color: rgba(45,212,191,0.28); color: #CBD5E1; }
-[data-theme="dark"] .command-main--battery .battery-badge.is-ok,
-[data-theme="dark"] .command-main--battery .battery-pill.ok { color: #5EEAD4; background: rgba(13,148,136,0.18); border-color: rgba(45,212,191,0.35); }
-[data-theme="dark"] .command-main--battery .battery-badge.is-warn,
-[data-theme="dark"] .command-main--battery .battery-pill.warn { color: #FDE68A; background: rgba(120,53,15,0.28); border-color: rgba(251,191,36,0.35); }
-[data-theme="dark"] .command-main--battery .battery-badge.is-bad,
-[data-theme="dark"] .command-main--battery .battery-pill.bad { color: #FCA5A5; background: rgba(127,29,29,0.28); border-color: rgba(248,113,113,0.35); }
-[data-theme="dark"] .command-main--battery .battery-badge.is-neutral,
-[data-theme="dark"] .command-main--battery .battery-pill.neutral { color: #CBD5E1; background: rgba(11,32,38,0.88); border-color: rgba(45,212,191,0.28); }
+  .spm-mesh-stage {
+    height: 280px;
+  }
 
-/* left visuals */
-[data-theme="dark"] .command-main--battery .battery-icon-cap { border-color: rgba(94,234,212,0.55); background: rgba(11,32,38,0.9); }
-[data-theme="dark"] .command-main--battery .battery-icon-body { border-color: rgba(94,234,212,0.55); background: rgba(11,32,38,0.88); box-shadow: inset 0 0 0 1px rgba(45,212,191,0.08); }
-[data-theme="dark"] .command-main--battery .battery-icon-fill { background: linear-gradient(180deg, #5EEAD4 0%, #14B8A6 100%); box-shadow: 0 0 10px rgba(45,212,191,0.25); }
-[data-theme="dark"] .command-main--battery .battery-icon.is-low .battery-icon-fill { background: linear-gradient(180deg, #fda4af 0%, #fb7185 100%); }
-[data-theme="dark"] .command-main--battery .battery-icon-critical { background: #F87171; }
-[data-theme="dark"] .command-main--battery .battery-icon-warn { color: #FCA5A5; }
-[data-theme="dark"] .command-main--battery .battery-consumption-bar { background: rgba(15,42,48,0.95); border: 1px solid rgba(45,212,191,0.14); }
-[data-theme="dark"] .command-main--battery .battery-consumption-bar i { background: linear-gradient(90deg, #2DD4BF 0%, #5EEAD4 100%); }
-[data-theme="dark"] .command-main--battery .battery-mini-stat { border-top-color: rgba(45,212,191,0.2); }
-[data-theme="dark"] .command-main--battery .battery-mini-stat strong.is-sage { color: #5EEAD4; }
-[data-theme="dark"] .command-main--battery .battery-mini-stat strong.is-warn { color: #FCA5A5; }
+  .spm-mesh-frame {
+    transform: none;
+  }
 
-/* metric cards / summary */
-[data-theme="dark"] .command-main--battery .battery-metric {
-  background: rgba(11,32,38,0.88);
-  border-color: rgba(45,212,191,0.28);
-  box-shadow: inset 0 0 0 1px rgba(45,212,191,0.04);
-}
-[data-theme="dark"] .command-main--battery .battery-metric-icon { color: #5EEAD4; }
+  .spm-low-note {
+    align-self: flex-start;
+    width: auto;
+  }
 
-/* history charts */
-[data-theme="dark"] .command-main--battery .battery-chart-block { border-top-color: rgba(45,212,191,0.2); background: transparent; }
-[data-theme="dark"] .command-main--battery .battery-chart-wrap { background: rgba(11,32,38,0.72); border: 1px solid rgba(45,212,191,0.16); border-radius: 10px; padding: 6px; }
-[data-theme="dark"] .command-main--battery .chart-grid { stroke: rgba(45,212,191,0.14); }
-[data-theme="dark"] .command-main--battery .chart-y,
-[data-theme="dark"] .command-main--battery .chart-x { color: #CBD5E1 !important; background: transparent !important; }
-[data-theme="dark"] .command-main--battery .chart-empty { background: rgba(11,32,38,0.72); border-color: rgba(45,212,191,0.28); color: #CBD5E1; }
-
-/* config + safety */
-[data-theme="dark"] .command-main--battery .battery-safety-row { border-bottom-color: rgba(45,212,191,0.16); }
-[data-theme="dark"] .command-main--battery .battery-safety-val.ok { color: #5EEAD4; }
-[data-theme="dark"] .command-main--battery .battery-safety-val.warn { color: #FDE68A; }
-[data-theme="dark"] .command-main--battery .battery-safety-val.bad { color: #FCA5A5; }
-[data-theme="dark"] .command-main--battery .battery-safety-val.neutral { color: #CBD5E1; }
-
-[data-theme="dark"] .command-main--battery .battery-input {
-  background: rgba(11,32,38,0.88);
-  border-color: rgba(45,212,191,0.28);
-  color: #F0FDFA;
-}
-[data-theme="dark"] .command-main--battery .battery-input:focus { border-color: rgba(45,212,191,0.6); box-shadow: 0 0 0 3px rgba(45,212,191,0.12); }
-[data-theme="dark"] .command-main--battery .battery-chip,
-[data-theme="dark"] .command-main--battery .battery-step-btn {
-  background: rgba(11,32,38,0.88);
-  border-color: rgba(45,212,191,0.28);
-  color: #99F6E4;
-}
-[data-theme="dark"] .command-main--battery .battery-chip:hover,
-[data-theme="dark"] .command-main--battery .battery-chip.active,
-[data-theme="dark"] .command-main--battery .battery-step-btn:hover { background: rgba(45,212,191,0.1); border-color: rgba(45,212,191,0.5); color: #F0FDFA; }
-
-[data-theme="dark"] .command-main--battery .battery-btn-primary {
-  background: rgba(13,148,136,0.42);
-  border: 1px solid rgba(45,212,191,0.6);
-  color: #F0FDFA;
-  box-shadow: 0 0 14px rgba(45,212,191,0.16);
-}
-[data-theme="dark"] .command-main--battery .battery-btn-primary:hover:not(:disabled) { background: rgba(13,148,136,0.58); }
-[data-theme="dark"] .command-main--battery .battery-btn-primary:disabled { background: rgba(51,65,85,0.45); border-color: rgba(148,163,184,0.25); color: #94A3B8; box-shadow: none; }
-
-/* cycles */
-[data-theme="dark"] .command-main--battery .battery-cycle-row { background: rgba(11,32,38,0.88); border-color: rgba(45,212,191,0.22); }
-[data-theme="dark"] .command-main--battery .battery-cycle-no { color: #5EEAD4; }
-[data-theme="dark"] .command-main--battery .battery-cycle-empty { background: rgba(11,32,38,0.72); border-color: rgba(45,212,191,0.28); color: #CBD5E1; }
-
-[data-theme="dark"] .command-main--battery,
-[data-theme="dark"] .command-main--battery .battery-ops,
-[data-theme="dark"] .command-main--battery .battery-col { background: transparent; }
-
-/* ===== /battery light mode reinforcement (sage glass) ===== */
-[data-theme="light"] .command-main--battery .battery-card {
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(77,124,91,0.25);
-  box-shadow: 0 8px 24px rgba(36,48,39,0.05);
-}
-[data-theme="light"] .command-main--battery .battery-metric,
-[data-theme="light"] .command-main--battery .battery-cycle-row,
-[data-theme="light"] .command-main--battery .battery-input,
-[data-theme="light"] .command-main--battery .battery-chip,
-[data-theme="light"] .command-main--battery .battery-step-btn {
-  background: rgba(244,249,245,0.78);
-  border-color: rgba(77,124,91,0.22);
+  .spm-scope-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

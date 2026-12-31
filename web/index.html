@@ -1,21 +1,15 @@
 ﻿<!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/assets/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#05090e" />
-    <meta name="description" content="Astra Versa - ground station untuk telemetri, payload, dan operasi misi drone." />
+    <meta name="theme-color" content="#050505" />
+    <meta name="description" content="Astra Versa GCS - ground control station untuk telemetri Pixhawk, payload benih, dan operasi misi UAV." />
     <script>
-      try {
-        var saved = JSON.parse(localStorage.getItem("drone-settings") || "null");
-        var theme = saved && saved.state && saved.state.theme === "light" ? "light" : "dark";
-        document.documentElement.dataset.theme = theme;
-      } catch (error) {
-        document.documentElement.dataset.theme = "dark";
-      }
+      document.documentElement.dataset.theme = "dark";
     </script>
-    <title>Astra Versa | Ground Station</title>
+    <title>ASTRA VERSA GCS | Sistem Kontrol Utama</title>
   </head>
   <body>
     <div id="root"></div>

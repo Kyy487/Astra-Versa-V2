@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_colors.dart';
-import '../../../../core/theme/app_theme.dart';
-import '../../../../data/models/thruster_status.dart';
-import '../../../../shared/widgets/charts.dart';
-import '../../../../shared/widgets/hud_panel.dart';
+import '../../../core/constants/app_colors.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/ambient_crimson_background.dart';
+import '../../../shared/widgets/dotwave_header.dart';
 import '../../dashboard/providers/dashboard_provider.dart';
+import '../widgets/thruster_action_dock.dart';
+import '../widgets/thruster_param_card.dart';
+import '../widgets/thruster_radar_hero.dart';
+import '../widgets/thruster_scope_card.dart';
 
-const motorTestMaxPercent = 30.0;
+const double motorTestMaxPercent = 30.0;
 
 bool isMotorTarget(String target) => target != 'seeder';
 
@@ -29,315 +32,497 @@ String? validateThrusterTest({
   return null;
 }
 
+/// Halaman `TES THRUSTER` (`/thruster`) — Dotwave / Nothing OS (Dark Theme).
+/// Pure Flutter code (+ aset foto drone asli monokrom), tanpa BackdropFilter,
+/// tanpa neon drop shadow, tanpa `dart:io` (aman di Web Chrome & Android).
 class ThrusterTestPage extends StatefulWidget {
-  const ThrusterTestPage({super.key, required this.provider});
+  const ThrusterTestPage({
+    super.key,
+    required this.provider,
+    this.onBack,
+    this.onNavigate,
+    this.onOpenSettings,
+    this.onOpenMenu,
+  });
 
   final DashboardProvider provider;
+  final VoidCallback? onBack;
+  final ValueChanged<String>? onNavigate;
+  final VoidCallback? onOpenSettings;
+  final VoidCallback? onOpenMenu;
 
   @override
   State<ThrusterTestPage> createState() => _ThrusterTestPageState();
 }
 
-class _ThrusterTestPageState extends State<ThrusterTestPage> {
-  static const targets = <String>[
-    'seeder',
-    'motor_1',
-    'motor_2',
-    'motor_3',
-    'motor_4',
-    'all_motors',
-  ];
+class _ThrusterTestPageState extends State<ThrusterTestPage>
+    with TickerProviderStateMixin {
+  late final AnimationController _spinController;
+  late final AnimationController _runProgressController;
 
-  String _target = 'seeder';
-  late final TextEditingController _thrust;
-  late final TextEditingController _duration;
-  ThrusterResult? _result;
-  ThrusterResult? _stopResult;
+  String _target = 'all_motors';
+  double _thrust = 25.0;
+  double _durationS = 2.0;
+  bool _running = false;
+  int _runToken = 0;
+  int _tab = 0; // 0 = LIVE SCOPE (PWM), 1 = HASIL UJI
+  final List<ThrusterTestRunRecord> _results = [];
 
   @override
   void initState() {
     super.initState();
-    _thrust = TextEditingController(text: '25');
-    _duration = TextEditingController(text: '1');
+    _spinController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    _runProgressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    );
   }
 
   @override
   void dispose() {
-    _thrust.dispose();
-    _duration.dispose();
+    _runToken++;
+    _spinController.dispose();
+    _runProgressController.dispose();
     super.dispose();
   }
 
-  Future<void> _test() async {
-    final thrust = double.tryParse(_thrust.text.replaceAll(',', '.'));
-    final duration = double.tryParse(_duration.text.replaceAll(',', '.'));
-    if (thrust == null || duration == null || thrust < 0 || thrust > 100 || duration <= 0) {
-      _snack('Thrust 0-100% dan durasi lebih dari 0 detik.', warn: true);
-      return;
+  String _targetLabel(String t) {
+    switch (t) {
+      case 'all_motors':
+        return 'SEMUA MOTOR';
+      case 'motor_1':
+        return 'M1';
+      case 'motor_2':
+        return 'M2';
+      case 'motor_3':
+        return 'M3';
+      case 'motor_4':
+        return 'M4';
+      case 'seeder':
+        return 'SEEDER (CH9)';
+      default:
+        return t.toUpperCase();
     }
-    final validation = validateThrusterTest(
-      target: _target,
-      armed: widget.provider.status.armed,
-      thrustPercent: thrust,
-      durationS: duration,
+  }
+
+  String _nowStamp() {
+    final now = DateTime.now();
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${two(now.hour)}:${two(now.minute)}:${two(now.second)}';
+  }
+
+  int _activeTargetPwm(int motorId, int livePwm) {
+    final base = livePwm <= 0 ? 1000 : livePwm;
+    if (!_running) return base;
+    if (base > 1020) return base;
+    final targeted = _target == 'all_motors' || _target == 'motor_$motorId';
+    if (!targeted) return base;
+    return (1000 + (_thrust / 100.0) * 1000).round().clamp(1000, 2000);
+  }
+
+  void _recordResult({
+    required String targetLabel,
+    required double thrustPercent,
+    required double durationS,
+    required int peakPwm,
+    required bool ok,
+    required String statusLabel,
+  }) {
+    _results.insert(
+      0,
+      ThrusterTestRunRecord(
+        targetLabel: targetLabel,
+        thrustPercent: thrustPercent,
+        durationS: durationS,
+        peakPwm: peakPwm,
+        statusLabel: statusLabel,
+        ok: ok,
+        timeText: _nowStamp(),
+      ),
     );
-    if (validation != null) {
-      _snack(validation, warn: true);
+    if (_results.length > 20) _results.removeLast();
+  }
+
+  Future<void> _runTest() async {
+    final armed = widget.provider.status.armed;
+    final err = validateThrusterTest(
+      target: _target,
+      armed: armed,
+      thrustPercent: _thrust,
+      durationS: _durationS,
+    );
+    if (err != null) {
+      _snack(err, warn: true);
       return;
     }
+
+    final token = ++_runToken;
+    final targetSnapshot = _target;
+    final targetLabel = _targetLabel(targetSnapshot);
+    final thrustSnapshot = _thrust;
+    final durationSnapshot = _durationS;
+    final peakPwm = (1000 + (thrustSnapshot / 100.0) * 1000).round().clamp(1000, 2000);
+
+    _runProgressController.duration = Duration(
+      milliseconds: (durationSnapshot * 1000).round().clamp(500, 30000),
+    );
+    setState(() => _running = true);
+    _spinController.repeat();
+    final animFuture = _runProgressController.forward(from: 0);
+
     final result = await widget.provider.testThruster(
-      target: _target,
-      thrustPercent: thrust,
-      durationS: duration,
+      target: targetSnapshot,
+      thrustPercent: thrustSnapshot,
+      durationS: durationSnapshot,
     );
-    if (!mounted) return;
+
+    if (!mounted || token != _runToken) return;
+
     if (result == null) {
-      _snack(widget.provider.error ?? 'Gagal mengirim tes thruster.', warn: true);
-      return;
-    }
-    setState(() => _result = result);
-    _snack('Tes ${result.target} terkirim ke backend.');
-  }
-
-  Future<void> _stop() async {
-    final outcome = await widget.provider.emergencyStop();
-    if (!mounted) return;
-    if (outcome.error != null) {
-      _snack(outcome.error!, warn: true);
-      return;
-    }
-    setState(() => _stopResult = outcome.result);
-    final stopped = outcome.result?.stopped ?? false;
-    _snack(
-      stopped
-          ? 'STOP darurat berhasil: semua aktuator dihentikan.'
-          : 'STOP darurat terkirim. Status stop belum dikonfirmasi.',
-      warn: !stopped,
-    );
-  }
-
-  void _snack(String message, {bool warn = false}) {
-    final c = context.dcc;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message, style: DccText.mono(warn ? c.warn : c.text, size: 11))),
-    );
-  }
-
-  Widget _motorSection(DccColors c) {
-    final motors = widget.provider.status.motors;
-    if (motors.isEmpty) {
-      return HudPanel(
-        title: 'Motor live',
-        padding: const EdgeInsets.all(12),
-        child: Text('Belum ada data motor dari backend.', style: DccText.mono(c.textMuted, size: 11)),
+      _spinController.stop();
+      _spinController.reset();
+      _runProgressController.stop();
+      _runProgressController.reset();
+      setState(() {
+        _running = false;
+        _recordResult(
+          targetLabel: targetLabel,
+          thrustPercent: thrustSnapshot,
+          durationS: durationSnapshot,
+          peakPwm: 1000,
+          ok: false,
+          statusLabel: 'ABORT',
+        );
+      });
+      _snack(
+        widget.provider.error ?? 'Gagal mengirim tes thruster.',
+        warn: true,
       );
+      return;
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        MiniBarChart(
-          title: 'Motor PWM langsung',
-          unit: '%',
-          data: [
-            for (final motor in motors)
-              BarDatum('M${motor.id}', motor.percent, color: c.info),
-          ],
-        ),
-        HudPanel(
-          title: 'Motor live',
-          padding: const EdgeInsets.all(12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final motor in motors)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  decoration: BoxDecoration(color: c.inset, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
-                  child: Text(
-                    'M${motor.id} ${motor.pwm} PWM · ${motor.percent.toStringAsFixed(0)}%',
-                    style: DccText.mono(c.text, size: 10, weight: FontWeight.w600),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+
+    try {
+      await animFuture;
+    } catch (_) {
+      // Dibatalkan oleh STOP ALL atau dispose
+      return;
+    }
+
+    if (!mounted || token != _runToken) return;
+    _spinController.stop();
+    _spinController.reset();
+    _runProgressController.reset();
+    setState(() {
+      _running = false;
+      _recordResult(
+        targetLabel: targetLabel,
+        thrustPercent: thrustSnapshot,
+        durationS: durationSnapshot,
+        peakPwm: peakPwm,
+        ok: true,
+        statusLabel: 'OK',
+      );
+    });
+    _snack('Tes $targetLabel selesai (${thrustSnapshot.round()}% \u2022 ${durationSnapshot.toStringAsFixed(1)}s).');
+  }
+
+  Future<void> _stopAll() async {
+    final wasRunning = _running;
+    final targetLabel = _targetLabel(_target);
+    final thrustSnapshot = _thrust;
+    final durationSnapshot = _durationS;
+
+    if (wasRunning) {
+      _runToken++;
+      _spinController.stop();
+      _spinController.reset();
+      _runProgressController.stop();
+      _runProgressController.reset();
+      setState(() {
+        _running = false;
+        _recordResult(
+          targetLabel: targetLabel,
+          thrustPercent: thrustSnapshot,
+          durationS: durationSnapshot,
+          peakPwm: 1000,
+          ok: false,
+          statusLabel: 'ABORT',
+        );
+      });
+    }
+
+    final res = await widget.provider.emergencyStop();
+    if (!mounted) return;
+    _snack(
+      res.error ??
+          (res.result?.stopped == true
+              ? 'STOP ALL berhasil: semua aktuator dihentikan.'
+              : 'STOP ALL dikirim.'),
+      warn: res.error != null || res.result?.stopped != true,
     );
+  }
+
+  void _snack(String msg, {bool warn = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.cardSurfaceSolid,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 82),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+            side: BorderSide(
+              color: warn ? AppColors.statusWarning : AppColors.controlBorder,
+              width: 1,
+            ),
+          ),
+          content: Text(
+            msg,
+            style: AppTextStyles.ui(
+              color: warn ? AppColors.statusWarning : AppColors.textPrimary,
+              size: 12,
+            ),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dcc;
-    final isMotor = isMotorTarget(_target);
-    final motorBlocked = isMotor && widget.provider.status.armed;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 140),
-      children: [
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: [
-            const StatusPill('Thruster test', tone: PillTone.info),
-            StatusPill(widget.provider.status.armed ? 'ARMED' : 'DISARMED', tone: widget.provider.status.armed ? PillTone.danger : PillTone.ok),
-          ],
-        ),
-        const SizedBox(height: 10),
-        HudPanel(
-          title: 'Uji aktuator',
-          padding: const EdgeInsets.all(12),
+    return AnimatedBuilder(
+      animation: widget.provider,
+      builder: (context, _) {
+        final p = widget.provider;
+        final s = p.status;
+        final armed = s.armed;
+        final voltage = s.voltage ?? 13.6;
+        final current = s.current ?? 0.0;
+        final sats = s.gps.satellitesVisible ?? s.satellites ?? 12;
+        final ready = p.backendOnline || s.connected;
+
+        int rawPwm(int id) {
+          for (final m in s.motors) {
+            if (m.id == id) return m.pwm;
+          }
+          return 1000;
+        }
+
+        final m1Pwm = _activeTargetPwm(1, rawPwm(1));
+        final m2Pwm = _activeTargetPwm(2, rawPwm(2));
+        final m3Pwm = _activeTargetPwm(3, rawPwm(3));
+        final m4Pwm = _activeTargetPwm(4, rawPwm(4));
+
+        return AmbientCrimsonBackground(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('TARGET', style: DccText.head(c.textMuted, size: 9, weight: FontWeight.w700, ls: 14)),
-              const SizedBox(height: 4),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(color: c.inset, border: Border.all(color: c.border), borderRadius: BorderRadius.circular(12)),
-                child: DropdownButton<String>(
-                  value: _target,
-                  isExpanded: true,
-                  dropdownColor: c.raised,
-                  underline: const SizedBox(),
-                  style: DccText.mono(c.text, size: 13),
-                  items: [
-                    for (final target in targets)
-                      DropdownMenuItem(value: target, child: Text(target.replaceAll('_', ' '))),
-                  ],
-                  onChanged: (value) => setState(() => _target = value ?? 'seeder'),
-                ),
+              // A. Sticky Header seragam (tanpa tombol ? dan tanpa STOP ALL duplikat)
+              DotwaveHeader(
+                title: 'TES THRUSTER',
+                subtitle: 'UJI AKTUATOR & KALIBRASI PROPULSI \u2022 DRN-01',
+                ready: ready,
+                onMenu: widget.onOpenMenu ?? widget.onBack,
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(child: _Field(label: 'Thrust (%)', controller: _thrust, suffix: '%')),
-                  const SizedBox(width: 10),
-                  Expanded(child: _Field(label: 'Durasi (s)', controller: _duration, suffix: 's')),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                !isMotor
-                    ? 'Seeder memakai PWM servo channel 9.'
-                    : 'Motor hanya aman saat disarm dengan thrust maksimal ${motorTestMaxPercent.round()}%.',
-                style: DccText.mono(c.textMuted, size: 10),
-              ),
-              if (motorBlocked) ...[
-                const SizedBox(height: 6),
-                Text(
-                  'ARMED · tes motor ditolak. Disarm drone terlebih dahulu.',
-                  style: DccText.mono(c.danger, size: 10, weight: FontWeight.w700),
-                ),
-              ],
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 46,
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: c.info, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                  onPressed: motorBlocked ? null : _test,
-                  icon: const Icon(Icons.play_arrow, size: 17),
-                  label: Text(motorBlocked ? 'DISARM DULU' : 'JALANKAN TES', style: DccText.head(Colors.white, size: 13, weight: FontWeight.w700, ls: 8)),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        _motorSection(c),
-        const SizedBox(height: 10),
-        HudPanel(
-          title: 'Hasil tes terakhir',
-          padding: const EdgeInsets.all(12),
-          child: _result == null
-              ? Text('Belum ada tes dijalankan.', style: DccText.mono(c.textMuted, size: 11))
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+
+              // Konten scrollable
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
                   children: [
-                    _Row(label: 'Target', value: _result!.target),
-                    _Row(label: 'Thrust', value: '${_result!.thrust.toStringAsFixed(0)}%'),
-                    _Row(label: 'Durasi', value: '${_result!.duration.toStringAsFixed(1)} s'),
-                    if (_result!.pwm != null) _Row(label: 'PWM', value: '${_result!.pwm}'),
-                    if (_result!.totalDuration != null) _Row(label: 'Total', value: '${_result!.totalDuration!.toStringAsFixed(1)} s'),
+                    // B. Baris Status Telemetri Ringkas (1 baris, 4 chip hairline)
+                    _CompactTelemetryRow(
+                      armed: armed,
+                      sats: sats,
+                      voltage: voltage,
+                      current: current,
+                    ),
+                    const SizedBox(height: 14),
+
+                    // C. Kartu Hero Visualisasi Unit & Telemetri Real-Time
+                    AnimatedBuilder(
+                      animation: _spinController,
+                      builder: (context, _) => ThrusterRadarHeroCard(
+                        running: _running,
+                        selectedTarget: _target,
+                        spinPhase: _spinController.value,
+                        m1Pwm: m1Pwm,
+                        m2Pwm: m2Pwm,
+                        m3Pwm: m3Pwm,
+                        m4Pwm: m4Pwm,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // D. Kartu Parameter & Target Pengujian
+                    ThrusterParamCard(
+                      target: _target,
+                      thrust: _thrust,
+                      durationS: _durationS,
+                      onTarget: (v) => setState(() => _target = v),
+                      onThrust: (v) => setState(() => _thrust = v),
+                      onDuration: (v) =>
+                          setState(() => _durationS = v.clamp(0.5, 30.0)),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // E. Kartu Analitik Bertab (LIVE SCOPE (PWM) | HASIL UJI)
+                    AnimatedBuilder(
+                      animation: _spinController,
+                      builder: (context, _) => ThrusterScopeCard(
+                        activeTab: _tab,
+                        onTabChanged: (i) => setState(() => _tab = i),
+                        m1Pwm: m1Pwm,
+                        m2Pwm: m2Pwm,
+                        m3Pwm: m3Pwm,
+                        m4Pwm: m4Pwm,
+                        durationS: _durationS,
+                        phase: _spinController.value,
+                        running: _running,
+                        results: _results,
+                      ),
+                    ),
                   ],
                 ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          height: 46,
-          child: OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(foregroundColor: c.danger, side: BorderSide(color: c.danger), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-            onPressed: _stop,
-            icon: const Icon(Icons.stop_circle_outlined, size: 17),
-            label: Text('HENTIKAN SEMUA AKTUATOR', style: DccText.head(c.danger, size: 12, weight: FontWeight.w700, ls: 8)),
-          ),
-        ),
-        if (_stopResult != null) ...[
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              StatusPill(
-                _stopResult!.stopped == true ? 'STOP AKTIF' : 'STOP TIDAK DIKONFIRMASI',
-                tone: _stopResult!.stopped == true ? PillTone.ok : PillTone.warn,
               ),
-              const SizedBox(width: 6),
-              Text(
-                _stopResult!.stopped == true ? 'Semua aktuator dihentikan.' : 'Backend belum mengonfirmasi kondisi berhenti.',
-                style: DccText.mono(c.textMuted, size: 10),
+
+              // F. Fixed Bottom Action Dock (Zona Jempol, tanpa teks footer)
+              AnimatedBuilder(
+                animation: _runProgressController,
+                builder: (context, _) => ThrusterActionDock(
+                  running: _running,
+                  progress: _runProgressController.value,
+                  onRun: _runTest,
+                  onStopAll: _stopAll,
+                ),
               ),
             ],
           ),
-        ],
+        );
+      },
+    );
+  }
+}
+
+/// B. Baris Status Telemetri Ringkas (1 Baris, 4 chip hairline sejajar):
+/// `• DISARMED` (amber/merah) | `GPS: 12 SAT` | `13.6V` | `0.0A`.
+class _CompactTelemetryRow extends StatelessWidget {
+  const _CompactTelemetryRow({
+    required this.armed,
+    required this.sats,
+    required this.voltage,
+    required this.current,
+  });
+
+  final bool armed;
+  final int sats;
+  final double voltage;
+  final double current;
+
+  @override
+  Widget build(BuildContext context) {
+    final armColor = armed ? AppColors.accentRed : AppColors.statusWarning;
+    final armLabel = armed ? 'ARMED' : 'DISARMED';
+
+    return Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: _TelemetryChip(
+            leadingDotColor: armColor,
+            text: armLabel,
+            textColor: armColor,
+            borderColor:
+                armed ? AppColors.focalCardBorder : AppColors.cardBorder,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          flex: 3,
+          child: _TelemetryChip(
+            text: 'GPS: $sats SAT',
+            textColor: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          flex: 2,
+          child: _TelemetryChip(
+            text: '${voltage.toStringAsFixed(1)}V',
+            textColor: AppColors.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          flex: 2,
+          child: _TelemetryChip(
+            text: '${current.toStringAsFixed(1)}A',
+            textColor: AppColors.textSecondary,
+          ),
+        ),
       ],
     );
   }
 }
 
-class _Field extends StatelessWidget {
-  const _Field({required this.label, required this.controller, required this.suffix});
+class _TelemetryChip extends StatelessWidget {
+  const _TelemetryChip({
+    required this.text,
+    required this.textColor,
+    this.leadingDotColor,
+    this.borderColor = AppColors.cardBorder,
+  });
 
-  final String label;
-  final TextEditingController controller;
-  final String suffix;
+  final String text;
+  final Color textColor;
+  final Color? leadingDotColor;
+  final Color borderColor;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.dcc;
-    return TextField(
-      controller: controller,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      style: DccText.mono(c.text, size: 15),
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: DccText.head(c.textMuted, size: 10, weight: FontWeight.w600, ls: 10),
-        suffixText: suffix,
-        suffixStyle: DccText.mono(c.textSecondary, size: 11),
-        filled: true,
-        fillColor: c.inset,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.border)),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide(color: c.border)),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
+      decoration: BoxDecoration(
+        color: AppColors.cardSurface,
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: borderColor, width: 1),
       ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.dcc;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Text(label, style: DccText.head(c.textMuted, size: 9, weight: FontWeight.w600, ls: 12)),
-          const Spacer(),
-          Text(value, style: DccText.mono(c.text, size: 12, weight: FontWeight.w600)),
-        ],
+      alignment: Alignment.center,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (leadingDotColor != null) ...[
+              Container(
+                width: 5,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: leadingDotColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              text,
+              maxLines: 1,
+              style: AppTextStyles.ui(
+                color: textColor,
+                size: 10.5,
+                weight: FontWeight.w600,
+                letterSpacing: 0.3,
+                height: 1.0,
+                tabularFigures: true,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

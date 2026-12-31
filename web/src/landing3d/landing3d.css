@@ -1,0 +1,179 @@
+/* Isolated Tailwind CSS v4 for Astra Versa 3D Landing Page only.
+   Omits global preflight so GCS pages (/dashboard, /map, /drop, /thruster, /battery, /weather)
+   remain 100% unaffected. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source("./");
+
+@theme {
+  --font-display: "Space Grotesk", "Chakra Petch", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-void: #070a12;
+  --color-panel: #0c1018;
+  --color-panel-border: #1e2636;
+  --color-campus-hull: #182235;
+  --color-ice: #e2e8f0;
+  --color-amber-tactical: #f59e0b;
+  --color-scan-cyan: #38bdf8;
+}
+
+/* Unlock vertical scrolling on desktop ONLY while Landing3DPage is mounted */
+html.astra3d-mode,
+html.astra3d-mode body,
+html.astra3d-mode #root {
+  height: auto !important;
+  min-height: 100dvh;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  background-color: #070a12;
+  color: #e2e8f0;
+}
+
+html.astra3d-mode.astra3d-locked,
+html.astra3d-mode.astra3d-locked body {
+  overflow: hidden !important;
+}
+
+/* Scoped preflight rules strictly inside .astra3d-root */
+@layer base {
+  .astra3d-root,
+  .astra3d-root *,
+  .astra3d-root ::before,
+  .astra3d-root ::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: currentColor;
+  }
+
+  .astra3d-root {
+    font-family: var(--font-display);
+    color: var(--color-ice);
+    background-color: var(--color-void);
+  }
+
+  .astra3d-root h1,
+  .astra3d-root h2,
+  .astra3d-root h3,
+  .astra3d-root h4,
+  .astra3d-root p,
+  .astra3d-root ul,
+  .astra3d-root dl,
+  .astra3d-root dd {
+    margin: 0;
+    padding: 0;
+  }
+
+  .astra3d-root ul {
+    list-style: none;
+  }
+
+  .astra3d-root button,
+  .astra3d-root a {
+    font: inherit;
+    color: inherit;
+    text-decoration: none;
+    background-color: transparent;
+  }
+
+  .astra3d-root button:not(:disabled),
+  .astra3d-root a[href],
+  .astra3d-root [role="button"] {
+    cursor: pointer;
+  }
+
+  .astra3d-root button:disabled {
+    cursor: not-allowed;
+  }
+
+  .astra3d-root :focus-visible {
+    outline: 2px solid var(--color-amber-tactical);
+    outline-offset: 2px;
+  }
+}
+
+.astra3d-root .font-display {
+  font-family: var(--font-display);
+}
+
+.astra3d-root .font-hud {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimalist aerospace viewfinder corner ticks (editorial avionics identity motif) */
+.astra3d-root .viewfinder-ticks {
+  position: relative;
+}
+
+.astra3d-root .viewfinder-ticks::before,
+.astra3d-root .viewfinder-ticks::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+}
+
+.astra3d-root .viewfinder-ticks::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.45);
+  border-left: 1px solid rgba(226, 232, 240, 0.45);
+}
+
+.astra3d-root .viewfinder-ticks::after {
+  right: 0;
+  bottom: 0;
+  border-right: 1px solid rgba(226, 232, 240, 0.35);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.35);
+}
+
+/* Clean Lab Splash Loading Screen subtle ambient keyframes */
+@keyframes splashLogoBreathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 14px rgba(249, 115, 22, 0.28))
+      drop-shadow(0 0 28px rgba(220, 38, 38, 0.14));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(249, 115, 22, 0.48))
+      drop-shadow(0 0 42px rgba(220, 38, 38, 0.26));
+    transform: scale(1.022);
+  }
+}
+
+@keyframes splashBlueprintDrift {
+  0% {
+    opacity: 0.11;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.16;
+    transform: translate3d(0, -6px, 0) scale(1.012);
+  }
+  100% {
+    opacity: 0.12;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.astra3d-root .splash-logo-breathe {
+  animation: splashLogoBreathe 3.4s ease-in-out infinite;
+}
+
+.astra3d-root .splash-blueprint-drift {
+  animation: splashBlueprintDrift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .astra3d-root *,
+  .astra3d-root *::before,
+  .astra3d-root *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

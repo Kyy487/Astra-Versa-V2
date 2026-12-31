@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { operationsNav, systemNav, type NavItem } from "./navConfig";
 
@@ -41,6 +41,8 @@ function Group({ label, items, onClose }: { label: string; items: NavItem[]; onC
 }
 
 export function CommandSidebar({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
+  const [helpOpen, setHelpOpen] = useState(false);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -49,6 +51,15 @@ export function CommandSidebar({ open, onToggle, onClose }: { open: boolean; onT
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose, open]);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setHelpOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [helpOpen]);
 
   return (
     <aside className={`command-sidebar${open ? " open" : ""}`} aria-label="Navigasi dashboard">
@@ -69,11 +80,33 @@ export function CommandSidebar({ open, onToggle, onClose }: { open: boolean; onT
         <span className="command-sidebar-divider" aria-hidden />
         <Group label="SISTEM" items={systemNav} onClose={onClose} />
         <span className="command-sidebar-divider command-sidebar-divider-bottom" aria-hidden />
-        <button type="button" className="command-nav-link command-nav-help" title="Bantuan" aria-label="Bantuan">
+        <button
+          type="button"
+          className="command-nav-link command-nav-help"
+          title="Bantuan"
+          aria-label="Bantuan"
+          aria-haspopup="dialog"
+          aria-expanded={helpOpen}
+          onClick={() => setHelpOpen((v) => !v)}
+        >
           <span className="command-nav-icon">{iconHelp}</span>
           <span className="command-sidebar-label">Bantuan</span>
         </button>
       </nav>
+      {helpOpen ? (
+        <div className="command-help-pop" role="dialog" aria-label="Bantuan singkat">
+          <div className="command-help-pop-head">
+            <strong>Bantuan Singkat</strong>
+            <button type="button" className="command-help-pop-close" aria-label="Tutup bantuan" onClick={() => setHelpOpen(false)}>×</button>
+          </div>
+          <ul className="command-help-pop-list">
+            <li>Tahan tombol <b>DROP</b> 1,5 detik untuk menjatuhkan benih.</li>
+            <li>Shortcut: tahan <b>Space</b> 1,5 detik (Dashboard / Drop Benih / Peta) saat tidak sedang mengetik.</li>
+            <li>Tombol darurat merah menghentikan thruster (`thruster-stop`).</li>
+            <li>Data yang belum tersedia ditampilkan sebagai <b>--</b>.</li>
+          </ul>
+        </div>
+      ) : null}
     </aside>
   );
 }

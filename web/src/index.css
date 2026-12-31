@@ -6,17 +6,15 @@ body,
   max-width: 100%;
   margin: 0;
   overflow-x: hidden;
-  background: var(--app-canvas);
-  color: var(--text);
+  background: var(--gcs-canvas);
+  color: var(--gcs-text);
 }
 
 body {
-  background-image: var(--app-canvas);
-  background-attachment: fixed;
-  background-size: cover;
+  background: var(--gcs-canvas);
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1180px) {
   html,
   body,
   #root {
@@ -27,7 +25,7 @@ body {
   }
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1179px) {
   html,
   body,
   #root {
