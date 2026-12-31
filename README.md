@@ -6,12 +6,11 @@
 
 ---
 
-## Video Showcase — Product Story Film (2 Menit · 1080p + Audio)
+## Video Showcase — Product Story Film (2 Menit · Audio VO + BGM)
 
-[![Astra Versa V2 — Product Story Showcase](docs/media/astra-versa-showcase.gif)](docs/media/astra-versa-full-2m.mp4)
+https://github.com/user-attachments/assets/e3e062df-3e99-41bc-91e0-6a3783218373
 
-> **Video lengkap 2 menit (`1920×1080 @ 30fps` · Narasi Voice-Over Bahasa Indonesia + BGM + SFX):**
-> **[Tonton / Unduh `astra-versa-full-2m.mp4` (38 MB)](docs/media/astra-versa-full-2m.mp4)** · Dibangun menggunakan [Remotion](promo-video/)
+> **Versi Master Full HD (`1920×1080 @ 30fps` · 38 MB):** **[Unduh `astra-versa-full-2m.mp4`](docs/media/astra-versa-full-2m.mp4)** · Dibangun menggunakan [Remotion](promo-video/)
 
 | Waktu | Babak | Sorotan |
 | :--- | :--- | :--- |
