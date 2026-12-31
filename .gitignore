@@ -28,8 +28,10 @@ secrets.yml
 *service-account*.json
 *credentials*.json
 
-# ---------- Node / Vite / TypeScript (web & astra-versa-3d) ----------
+# ---------- Node / Vite / TypeScript (web, astra-versa-3d & promo-video) ----------
 node_modules/
+promo-video/node_modules/
+promo-video/out/
 dist/
 dist-ssr/
 .vite/

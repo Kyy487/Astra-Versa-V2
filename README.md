@@ -6,6 +6,25 @@
 
 ---
 
+## Video Showcase — Product Story Film (2 Menit · 1080p + Audio)
+
+[![Astra Versa V2 — Product Story Showcase](docs/media/astra-versa-showcase.gif)](docs/media/astra-versa-full-2m.mp4)
+
+> **Video lengkap 2 menit (`1920×1080 @ 30fps` · Narasi Voice-Over Bahasa Indonesia + BGM + SFX):**
+> **[Tonton / Unduh `astra-versa-full-2m.mp4` (38 MB)](docs/media/astra-versa-full-2m.mp4)** · Dibangun menggunakan [Remotion](promo-video/)
+
+| Waktu | Babak | Sorotan |
+| :--- | :--- | :--- |
+| `00:00 – 00:15` | **01 · Itenas Bandung** | Showcase 3D Kampus Orange Terakreditasi Unggul |
+| `00:15 – 00:30` | **02 · Lab I-WILL** | Living Laboratory Informatika & pilar riset |
+| `00:30 – 00:45` | **03 · The Problem** | Tantangan penaburan benih manual di medan luas |
+| `00:45 – 01:00` | **04 · The Solution** | Reveal ekosistem terintegrasi **Astra Versa V2** |
+| `01:00 – 01:30` | **05 · Web GCS Deep Dive** | Overview MAVLink, Dropper CH9, Power-Mesh 6S, & BMKG |
+| `01:30 – 01:45` | **06 · Mobile & Arsitektur** | Flutter Companion App + alur Pixhawk → MQTT → FastAPI |
+| `01:45 – 02:00` | **07 · Closing** | Lockup Astra Versa V2 × Lab I-WILL × ITENAS Bandung |
+
+---
+
 ## Ringkasan Proyek
 
 **Astra Versa V2** menyatukan pengalaman showcase 3D real-time dan sistem kendali operasi UAV dalam satu monorepo terpadu:
@@ -103,10 +122,10 @@ landing-standalone/
 │       └── styles/         # Design tokens & stylesheet modular per halaman
 ├── mobile/                 # Aplikasi Mobile GCS berbasis Flutter (Android / iOS / Web)
 ├── backend/                # Server Python FastAPI (MAVLink, MQTT, Kamera, Telemetry)
-├── astra-versa-3d/         # Salinan mandiri proyek Landing Page 3D (referensi)
+├── promo-video/            # Proyek video motion graphics showcase 2 menit (Remotion + Audio)
 ├── iot/                    # Skrip & kode perangkat keras / IoT
 ├── contracts/              # Kontrak data & skema komunikasi
-└── docs/                   # Dokumentasi arsitektur, SOP keselamatan, wiring, dan screenshots/
+└── docs/                   # Dokumentasi arsitektur, SOP keselamatan, media/ video, dan screenshots/
 ```
 
 ---
@@ -119,6 +138,7 @@ landing-standalone/
 | **Landing Page 3D (`web/src/landing3d/`)** | Three.js, React Three Fiber, Drei, Postprocessing, GSAP ScrollTrigger, Lenis Smooth Scroll, Tailwind CSS v4 (terisolasi ke `.astra3d-root`) |
 | **Mobile App (`mobile/`)** | Flutter, Dart, HTTP REST Client, Open-Meteo / BMKG Weather |
 | **Backend (`backend/`)** | Python 3.12+, FastAPI, Uvicorn, Pydantic v2, PyMAVLink, Paho-MQTT, OpenCV (MJPEG) |
+| **Promo Video (`promo-video/`)** | Remotion 4, React 19, TypeScript, Edge Neural TTS (`id-ID-ArdiNeural`), FFmpeg |
 
 ---
 
