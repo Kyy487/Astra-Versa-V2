@@ -248,4 +248,4 @@ flutter run
 
 ---
 
-**Astra Versa — Divisi Drone Rakitan · Lab I-Will, Institut Teknologi Nasional (ITENAS) Bandung**
+**Astra Versa — Divisi Drone · Lab I-Will, Institut Teknologi Nasional (ITENAS) Bandung**
